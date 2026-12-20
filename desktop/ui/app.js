@@ -1,4 +1,4 @@
-/* Prayer Times Desktop Widget — Rust / Tauri v2 (Zero Map, Offline-First) */
+/* Prayer Times Desktop Widget — Rust / Tauri v2 (Settings-First, Ultra-Low RAM, Zero Map) */
 const invoke = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke)
   ? window.__TAURI__.core.invoke
   : async () => null;
@@ -17,6 +17,17 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
+// Avoid unnecessary DOM writes on 1s ticks (lower CPU & GC churn)
+const lastText = Object.create(null);
+function setText(id, val) {
+  if (lastText[id] === val) return;
+  const el = $(id);
+  if (el) {
+    el.textContent = val;
+    lastText[id] = val;
+  }
+}
+
 const state = {
   city: localStorage.getItem('dw_city') || 'Cairo, Egypt',
   lat: parseFloat(localStorage.getItem('dw_lat')) || 30.0444,
@@ -26,11 +37,14 @@ const state = {
   hour24: localStorage.getItem('dw_hour24') === 'true',
   remindBefore: localStorage.getItem('dw_before') !== 'false',
   remindAfter: localStorage.getItem('dw_after') !== 'false',
-  mode: 'standard',
-  prevMode: 'standard',
+  mode: 'settings',
+  selectedMode: 'standard',
+  selectedCorner: 'top-right',
+  setupComplete: false,
   alwaysOnTop: true,
   clickThrough: false,
   autostart: false,
+  visible: true,
   dayKey: '',
   dayTimes: null,
   tomKey: '',
@@ -39,6 +53,16 @@ const state = {
   fired: new Set(JSON.parse(localStorage.getItem('dw_fired') || '[]')),
   muted: new Set(JSON.parse(localStorage.getItem('dw_muted') || '[]'))
 };
+
+let tickTimer = null;
+let lastTooltipMin = -1;
+
+function scheduleTicker() {
+  clearInterval(tickTimer);
+  // While hidden to tray, check only every 30s for alerts & tray tooltip (near-zero CPU/RAM)
+  const intervalMs = state.visible ? 1000 : 30000;
+  tickTimer = setInterval(tick, intervalMs);
+}
 
 /* ---------------- OFFLINE SOLAR ENGINE ---------------- */
 const OfflineSolar = {
@@ -144,7 +168,7 @@ function clearDayCache() {
   state.tomTimes = null;
 }
 
-/* ---------------- FORMATTING & RENDER ---------------- */
+/* ---------------- FORMATTING & UI ---------------- */
 function fmtTime(ms) {
   if (!ms) return '--:--';
   return new Date(ms).toLocaleTimeString([], {
@@ -168,20 +192,50 @@ function applyThemeAndOpacity() {
     ? Math.max(0.28, (state.opacity / 100) * 0.72)
     : Math.max(0.35, state.opacity / 100);
   document.documentElement.style.setProperty('--widget-alpha', String(alpha));
-  $('opacity-slider').value = String(state.opacity);
-  $('opacity-val').textContent = `${state.opacity}%`;
+  if ($('opacity-slider')) $('opacity-slider').value = String(state.opacity);
+  setText('opacity-val', `${state.opacity}%`);
   document.querySelectorAll('#theme-seg .seg-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.theme === state.theme);
   });
 }
 
+function syncSettingsControls() {
+  if ($('input-city')) $('input-city').value = state.city;
+  if ($('input-lat')) $('input-lat').value = String(state.lat);
+  if ($('input-lng')) $('input-lng').value = String(state.lng);
+  if ($('chk-ontop')) $('chk-ontop').checked = state.alwaysOnTop;
+  if ($('chk-hour24')) $('chk-hour24').checked = state.hour24;
+  if ($('chk-before')) $('chk-before').checked = state.remindBefore;
+  if ($('chk-after')) $('chk-after').checked = state.remindAfter;
+  if ($('chk-autostart')) $('chk-autostart').checked = state.autostart;
+
+  document.querySelectorAll('#mode-seg .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === state.selectedMode);
+  });
+  document.querySelectorAll('#corner-seg .seg-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.snap === state.selectedCorner);
+  });
+
+  if ($('settings-title')) {
+    $('settings-title').textContent = state.setupComplete ? 'Prayer Times Settings' : 'First-Time Setup';
+  }
+  if ($('btn-back-main')) {
+    $('btn-back-main').style.display = state.setupComplete ? 'inline-block' : 'none';
+  }
+  if ($('btn-start-widget')) {
+    $('btn-start-widget').textContent = state.setupComplete ? 'Apply & Show Widget →' : 'Save & Start Widget →';
+  }
+}
+
 function applyModeUI(mode) {
   state.mode = mode;
+  if (mode !== 'settings') state.selectedMode = mode;
   document.documentElement.dataset.mode = mode;
   $('btn-mode-pill').classList.toggle('active', mode === 'pill');
   $('btn-mode-std').classList.toggle('active', mode === 'standard');
   if ($('btn-mode-quote')) $('btn-mode-quote').classList.toggle('active', mode === 'quote');
   $('btn-mode-exp').classList.toggle('active', mode === 'expanded');
+  if (mode === 'settings') syncSettingsControls();
 }
 
 function renderSchedule() {
@@ -191,10 +245,11 @@ function renderSchedule() {
   state.dayTimes = d.times;
   state.source = d.source;
 
-  $('city-text').textContent = state.city;
-  $('hijri-text').textContent = fmtHijri(today);
-  $('sync-dot').style.background = d.source === 'api' ? '#4ade80' : '#f5c030';
-  if ($('vq-dot')) $('vq-dot').style.background = d.source === 'api' ? '#4ade80' : '#f5c030';
+  setText('city-text', state.city);
+  setText('hijri-text', fmtHijri(today));
+  const dotColor = d.source === 'api' ? '#4ade80' : '#f5c030';
+  if ($('sync-dot')) $('sync-dot').style.background = dotColor;
+  if ($('vq-dot')) $('vq-dot').style.background = dotColor;
 
   $('prayer-strip').innerHTML = PRAYERS.map(p => `
     <div class="slot" id="slot-${p}">
@@ -269,6 +324,12 @@ function notify(title, body) {
   });
 }
 
+function persistFired() {
+  try {
+    localStorage.setItem('dw_fired', JSON.stringify([...state.fired].slice(-20)));
+  } catch {}
+}
+
 function checkAlerts(now) {
   const offset = 15 * 60 * 1000;
   for (const p of PRAYERS) {
@@ -279,20 +340,19 @@ function checkAlerts(now) {
     const kb = `b_${p}_${t}`;
     if (state.remindBefore && !state.fired.has(kb) && now >= t - offset && now - (t - offset) <= 90_000) {
       state.fired.add(kb);
-      localStorage.setItem('dw_fired', JSON.stringify([...state.fired].slice(-60)));
+      persistFired();
       notify(`15 min to ${EN[p]} · ${AR[p]}`, `Time to prepare for ${EN[p]} prayer.`);
     }
 
     const ka = `a_${p}_${t}`;
     if (state.remindAfter && !state.fired.has(ka) && now >= t + offset && now - (t + offset) <= 90_000) {
       state.fired.add(ka);
-      localStorage.setItem('dw_fired', JSON.stringify([...state.fired].slice(-60)));
+      persistFired();
       notify(`15 min since ${EN[p]} · ${AR[p]}`, `Have you performed ${EN[p]} prayer?`);
     }
   }
 }
 
-let lastTooltipMin = -1;
 function tick() {
   if (!state.dayTimes) return;
   const nowDate = new Date();
@@ -308,41 +368,44 @@ function tick() {
   const ss = pad(diffSec % 60);
   const countdown = `${hh}:${mm}:${ss}`;
 
-  $('next-en').textContent = EN[next.name];
-  $('next-ar').textContent = AR[next.name];
-  $('countdown').textContent = countdown;
-  $('target-time').textContent = `at ${fmtTime(next.at)}`;
-  $('elapsed-pct').textContent = `${pct}% elapsed`;
-  $('progress-fill').style.width = `${pct}%`;
+  // Skip heavy DOM updates while hidden in tray or inside Settings
+  if (state.visible && state.mode !== 'settings') {
+    setText('next-en', EN[next.name]);
+    setText('next-ar', AR[next.name]);
+    setText('countdown', countdown);
+    setText('target-time', `at ${fmtTime(next.at)}`);
+    setText('elapsed-pct', `${pct}% elapsed`);
+    if ($('progress-fill')) $('progress-fill').style.width = `${pct}%`;
 
-  $('pill-prayer').textContent = `${EN[next.name]} · ${AR[next.name]}`;
-  $('pill-countdown').textContent = countdown;
-  $('pill-at').textContent = fmtTime(next.at);
-  $('pill-progress-fill').style.width = `${pct}%`;
+    setText('pill-prayer', `${EN[next.name]} · ${AR[next.name]}`);
+    setText('pill-countdown', countdown);
+    setText('pill-at', fmtTime(next.at));
+    if ($('pill-progress-fill')) $('pill-progress-fill').style.width = `${pct}%`;
 
-  if ($('vq-next-label')) $('vq-next-label').textContent = `${EN[next.name]} · ${fmtTime(next.at)}`;
-  if ($('vq-countdown')) $('vq-countdown').textContent = countdown;
-  if ($('vq-progress-fill')) $('vq-progress-fill').style.width = `${pct}%`;
+    setText('vq-next-label', `${EN[next.name]} · ${fmtTime(next.at)}`);
+    setText('vq-countdown', countdown);
+    if ($('vq-progress-fill')) $('vq-progress-fill').style.width = `${pct}%`;
 
-  $('widget-shell').classList.toggle('urgent', diffSec <= 900);
+    $('widget-shell').classList.toggle('urgent', diffSec <= 900);
 
-  PRAYERS.forEach(p => {
-    const slot = $(`slot-${p}`);
-    if (slot) {
-      slot.classList.toggle('active', p === next.name);
-      slot.classList.toggle('passed', state.dayTimes[p] < now && p !== next.name);
-    }
-  });
+    PRAYERS.forEach(p => {
+      const slot = $(`slot-${p}`);
+      if (slot) {
+        slot.classList.toggle('active', p === next.name);
+        slot.classList.toggle('passed', state.dayTimes[p] < now && p !== next.name);
+      }
+    });
 
-  ORDER.forEach(p => {
-    const row = $(`frow-${p}`);
-    const badge = $(`fbadge-${p}`);
-    if (row) {
-      row.classList.toggle('active', p === next.name);
-      row.classList.toggle('passed', state.dayTimes[p] < now && p !== next.name);
-    }
-    if (badge) badge.style.display = p === next.name ? 'inline-block' : 'none';
-  });
+    ORDER.forEach(p => {
+      const row = $(`frow-${p}`);
+      const badge = $(`fbadge-${p}`);
+      if (row) {
+        row.classList.toggle('active', p === next.name);
+        row.classList.toggle('passed', state.dayTimes[p] < now && p !== next.name);
+      }
+      if (badge) badge.style.display = p === next.name ? 'inline-block' : 'none';
+    });
+  }
 
   const minStamp = Math.floor(diffSec / 60);
   if (minStamp !== lastTooltipMin) {
@@ -352,108 +415,6 @@ function tick() {
 
   checkAlerts(now);
 }
-
-/* ---------------- WIRE CONTROLS ---------------- */
-function setMode(mode) {
-  if (mode === 'settings' && state.mode !== 'settings') state.prevMode = state.mode;
-  applyModeUI(mode);
-  invoke('set_widget_mode', { mode });
-}
-
-$('btn-mode-pill').onclick = () => setMode('pill');
-$('btn-mode-std').onclick = () => setMode('standard');
-if ($('btn-mode-quote')) $('btn-mode-quote').onclick = () => setMode('quote');
-$('btn-mode-exp').onclick = () => setMode('expanded');
-$('btn-settings').onclick = () => {
-  $('input-city').value = state.city;
-  $('input-lat').value = String(state.lat);
-  $('input-lng').value = String(state.lng);
-  $('chk-hour24').checked = state.hour24;
-  $('chk-before').checked = state.remindBefore;
-  $('chk-after').checked = state.remindAfter;
-  $('chk-autostart').checked = state.autostart;
-  setMode('settings');
-};
-$('btn-back-main').onclick = () => setMode(state.prevMode || 'standard');
-$('btn-hide').onclick = () => invoke('hide_widget');
-$('btn-quit').onclick = () => invoke('quit_app');
-
-$('btn-pin').onclick = () => {
-  state.alwaysOnTop = !state.alwaysOnTop;
-  $('btn-pin').classList.toggle('active', state.alwaysOnTop);
-  invoke('set_always_on_top_cmd', { onTop: state.alwaysOnTop });
-};
-
-$('btn-lock').onclick = () => {
-  invoke('toggle_click_through_cmd');
-};
-
-document.querySelectorAll('#theme-seg .seg-btn').forEach(btn => {
-  btn.onclick = () => {
-    state.theme = btn.dataset.theme;
-    localStorage.setItem('dw_theme', state.theme);
-    applyThemeAndOpacity();
-  };
-});
-
-$('opacity-slider').oninput = e => {
-  state.opacity = parseInt(e.target.value, 10);
-  localStorage.setItem('dw_opacity', String(state.opacity));
-  applyThemeAndOpacity();
-};
-
-$('chk-hour24').onchange = e => {
-  state.hour24 = e.target.checked;
-  localStorage.setItem('dw_hour24', String(state.hour24));
-  renderSchedule();
-};
-$('chk-before').onchange = e => {
-  state.remindBefore = e.target.checked;
-  localStorage.setItem('dw_before', String(state.remindBefore));
-};
-$('chk-after').onchange = e => {
-  state.remindAfter = e.target.checked;
-  localStorage.setItem('dw_after', String(state.remindAfter));
-};
-$('chk-autostart').onchange = async e => {
-  state.autostart = e.target.checked;
-  await invoke('set_autostart_cmd', { enabled: state.autostart }).catch(() => {});
-};
-
-$('btn-save-loc').onclick = async () => {
-  state.city = $('input-city').value.trim() || state.city;
-  state.lat = parseFloat($('input-lat').value) || state.lat;
-  state.lng = parseFloat($('input-lng').value) || state.lng;
-  localStorage.setItem('dw_city', state.city);
-  localStorage.setItem('dw_lat', String(state.lat));
-  localStorage.setItem('dw_lng', String(state.lng));
-  clearDayCache();
-  renderSchedule();
-  const now = new Date();
-  await syncMonth(now.getFullYear(), now.getMonth() + 1);
-  renderSchedule();
-};
-
-$('btn-detect-loc').onclick = async () => {
-  try {
-    const res = await fetch('https://ipapi.co/json/');
-    if (!res.ok) return;
-    const j = await res.json();
-    if (j.latitude && j.longitude) {
-      $('input-lat').value = String(j.latitude);
-      $('input-lng').value = String(j.longitude);
-      $('input-city').value = [j.city, j.country_name].filter(Boolean).join(', ');
-    }
-  } catch {}
-};
-
-document.querySelectorAll('[data-snap]').forEach(btn => {
-  btn.onclick = () => invoke('snap_widget', { corner: btn.dataset.snap });
-});
-
-$('btn-test-notif').onclick = () => {
-  notify('⏰ 15 min to Asr · العصر', 'Desktop widget alerts are working.');
-};
 
 /* ---------------- DAILY QUOTE (UMMAHAPI) ---------------- */
 const Q_TYPES = ['dua', 'quran', 'hadith'];
@@ -466,14 +427,14 @@ let quoteType = localStorage.getItem('dw_qtype') || 'dua';
 
 function renderQuote(q) {
   const typeLabel = quoteType[0].toUpperCase() + quoteType.slice(1);
-  if ($('q-ar')) $('q-ar').textContent = q.ar || '';
-  if ($('q-en')) $('q-en').textContent = q.en || '';
-  if ($('q-src')) $('q-src').textContent = q.src || 'UmmahAPI';
-  if ($('btn-q-type')) $('btn-q-type').textContent = typeLabel;
-  if ($('vq-ar')) $('vq-ar').textContent = q.ar || '';
-  if ($('vq-en')) $('vq-en').textContent = q.en || '';
-  if ($('vq-src')) $('vq-src').textContent = q.src || 'UmmahAPI';
-  if ($('btn-vq-type')) $('btn-vq-type').textContent = typeLabel;
+  setText('q-ar', q.ar || '');
+  setText('q-en', q.en || '');
+  setText('q-src', q.src || 'UmmahAPI');
+  setText('btn-q-type', typeLabel);
+  setText('vq-ar', q.ar || '');
+  setText('vq-en', q.en || '');
+  setText('vq-src', q.src || 'UmmahAPI');
+  setText('btn-vq-type', typeLabel);
 }
 
 async function loadQuote(force = false) {
@@ -512,62 +473,203 @@ async function loadQuote(force = false) {
   } catch {}
 }
 
-if ($('btn-q-type')) {
-  $('btn-q-type').onclick = () => {
-    quoteType = Q_TYPES[(Q_TYPES.indexOf(quoteType) + 1) % Q_TYPES.length];
-    localStorage.setItem('dw_qtype', quoteType);
-    loadQuote(false);
+function cycleQuoteType() {
+  quoteType = Q_TYPES[(Q_TYPES.indexOf(quoteType) + 1) % Q_TYPES.length];
+  localStorage.setItem('dw_qtype', quoteType);
+  loadQuote(false);
+}
+
+/* ---------------- CONTROLS ---------------- */
+function setMode(mode) {
+  applyModeUI(mode);
+  invoke('set_widget_mode', { mode });
+}
+
+$('btn-mode-pill').onclick = () => setMode('pill');
+$('btn-mode-std').onclick = () => setMode('standard');
+if ($('btn-mode-quote')) $('btn-mode-quote').onclick = () => setMode('quote');
+$('btn-mode-exp').onclick = () => setMode('expanded');
+$('btn-settings').onclick = () => setMode('settings');
+$('btn-back-main').onclick = () => {
+  invoke('start_widget', { mode: state.selectedMode, corner: null });
+  applyModeUI(state.selectedMode);
+};
+$('btn-hide').onclick = () => invoke('hide_widget');
+$('btn-quit').onclick = () => invoke('quit_app');
+
+$('btn-pin').onclick = () => {
+  state.alwaysOnTop = !state.alwaysOnTop;
+  $('btn-pin').classList.toggle('active', state.alwaysOnTop);
+  invoke('set_always_on_top_cmd', { onTop: state.alwaysOnTop });
+};
+$('btn-lock').onclick = () => invoke('toggle_click_through_cmd');
+
+document.querySelectorAll('#mode-seg .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.selectedMode = btn.dataset.mode;
+    syncSettingsControls();
+  };
+});
+
+document.querySelectorAll('#theme-seg .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.theme = btn.dataset.theme;
+    localStorage.setItem('dw_theme', state.theme);
+    applyThemeAndOpacity();
+  };
+});
+
+document.querySelectorAll('#corner-seg .seg-btn').forEach(btn => {
+  btn.onclick = () => {
+    state.selectedCorner = btn.dataset.snap;
+    syncSettingsControls();
+  };
+});
+
+$('opacity-slider').oninput = e => {
+  state.opacity = parseInt(e.target.value, 10);
+  localStorage.setItem('dw_opacity', String(state.opacity));
+  applyThemeAndOpacity();
+};
+
+if ($('chk-ontop')) {
+  $('chk-ontop').onchange = e => {
+    state.alwaysOnTop = e.target.checked;
+    $('btn-pin').classList.toggle('active', state.alwaysOnTop);
+    invoke('set_always_on_top_cmd', { onTop: state.alwaysOnTop });
   };
 }
+$('chk-hour24').onchange = e => {
+  state.hour24 = e.target.checked;
+  localStorage.setItem('dw_hour24', String(state.hour24));
+  renderSchedule();
+};
+$('chk-before').onchange = e => {
+  state.remindBefore = e.target.checked;
+  localStorage.setItem('dw_before', String(state.remindBefore));
+};
+$('chk-after').onchange = e => {
+  state.remindAfter = e.target.checked;
+  localStorage.setItem('dw_after', String(state.remindAfter));
+};
+$('chk-autostart').onchange = async e => {
+  state.autostart = e.target.checked;
+  await invoke('set_autostart_cmd', { enabled: state.autostart }).catch(() => {});
+};
+
+async function saveLocationAndSync() {
+  state.city = $('input-city').value.trim() || state.city;
+  state.lat = parseFloat($('input-lat').value) || state.lat;
+  state.lng = parseFloat($('input-lng').value) || state.lng;
+  localStorage.setItem('dw_city', state.city);
+  localStorage.setItem('dw_lat', String(state.lat));
+  localStorage.setItem('dw_lng', String(state.lng));
+  clearDayCache();
+  renderSchedule();
+  const now = new Date();
+  await syncMonth(now.getFullYear(), now.getMonth() + 1);
+  renderSchedule();
+}
+
+$('btn-save-loc').onclick = saveLocationAndSync;
+
+$('btn-start-widget').onclick = async () => {
+  const newCity = $('input-city').value.trim();
+  const newLat = parseFloat($('input-lat').value);
+  const newLng = parseFloat($('input-lng').value);
+  const locChanged = (newCity && newCity !== state.city) || (!isNaN(newLat) && newLat !== state.lat) || (!isNaN(newLng) && newLng !== state.lng);
+  if (locChanged) {
+    state.city = newCity || state.city;
+    if (!isNaN(newLat)) state.lat = newLat;
+    if (!isNaN(newLng)) state.lng = newLng;
+    localStorage.setItem('dw_city', state.city);
+    localStorage.setItem('dw_lat', String(state.lat));
+    localStorage.setItem('dw_lng', String(state.lng));
+    clearDayCache();
+  }
+  state.setupComplete = true;
+  applyModeUI(state.selectedMode);
+  renderSchedule();
+  await invoke('start_widget', { mode: state.selectedMode, corner: state.selectedCorner });
+  if (locChanged) {
+    const now = new Date();
+    syncMonth(now.getFullYear(), now.getMonth() + 1).then(ok => { if (ok) renderSchedule(); });
+  }
+  invoke('trim_memory');
+};
+
+$('btn-detect-loc').onclick = async () => {
+  try {
+    const res = await fetch('https://ipapi.co/json/');
+    if (!res.ok) return;
+    const j = await res.json();
+    if (j.latitude && j.longitude) {
+      $('input-lat').value = String(j.latitude);
+      $('input-lng').value = String(j.longitude);
+      $('input-city').value = [j.city, j.country_name].filter(Boolean).join(', ');
+    }
+  } catch {}
+};
+
+$('btn-test-notif').onclick = () => notify('⏰ 15 min to Asr · العصر', 'Desktop widget alerts are working.');
+if ($('btn-q-type')) $('btn-q-type').onclick = cycleQuoteType;
 if ($('btn-q-new')) $('btn-q-new').onclick = () => loadQuote(true);
-if ($('btn-vq-type')) {
-  $('btn-vq-type').onclick = () => {
-    quoteType = Q_TYPES[(Q_TYPES.indexOf(quoteType) + 1) % Q_TYPES.length];
-    localStorage.setItem('dw_qtype', quoteType);
-    loadQuote(false);
-  };
-}
+if ($('btn-vq-type')) $('btn-vq-type').onclick = cycleQuoteType;
 if ($('btn-vq-new')) $('btn-vq-new').onclick = () => loadQuote(true);
 
-// Allow ?mode=pill|standard|quote|expanded|settings for browser previewing
 const urlMode = new URLSearchParams(location.search).get('mode');
 const urlThemeParam = new URLSearchParams(location.search).get('theme');
 if (urlThemeParam) state.theme = urlThemeParam;
-if (urlMode) state.mode = urlMode;
 
 /* ---------------- BOOTSTRAP ---------------- */
 async function init() {
   applyThemeAndOpacity();
+  let initialView = urlMode || 'settings';
   try {
-    const ws = await invoke('get_widget_state');
+    const [ws, view] = await Promise.all([
+      invoke('get_widget_state'),
+      invoke('get_initial_view')
+    ]);
     if (ws) {
-      state.mode = ws.mode || 'standard';
+      state.selectedMode = ws.mode || 'standard';
+      state.selectedCorner = ws.corner || 'top-right';
+      state.setupComplete = !!ws.setup_complete;
       state.alwaysOnTop = ws.always_on_top !== false;
       state.clickThrough = !!ws.click_through;
       state.autostart = !!ws.autostart;
     }
+    if (!urlMode && view) initialView = view;
   } catch {}
 
-  if (!urlMode) applyModeUI(state.mode);
-  else applyModeUI(urlMode);
+  applyModeUI(initialView);
+  syncSettingsControls();
   $('btn-pin').classList.toggle('active', state.alwaysOnTop);
   $('btn-lock').textContent = state.clickThrough ? '🔒' : '🔓';
   $('widget-shell').classList.toggle('locked', state.clickThrough);
 
-  listen('widget-mode-changed', e => applyModeUI(e.payload));
+  listen('widget-mode-changed', e => {
+    applyModeUI(e.payload);
+    if (e.payload !== 'settings') tick();
+  });
   listen('always-on-top-changed', e => {
     state.alwaysOnTop = !!e.payload;
     $('btn-pin').classList.toggle('active', state.alwaysOnTop);
+    if ($('chk-ontop')) $('chk-ontop').checked = state.alwaysOnTop;
   });
   listen('click-through-changed', e => {
     state.clickThrough = !!e.payload;
     $('btn-lock').textContent = state.clickThrough ? '🔒' : '🔓';
     $('widget-shell').classList.toggle('locked', state.clickThrough);
   });
+  listen('visibility-changed', e => {
+    state.visible = !!e.payload;
+    scheduleTicker();
+    if (state.visible) tick();
+  });
 
   renderSchedule();
   loadQuote(false);
-  setInterval(tick, 1000);
+  scheduleTicker();
 
   const now = new Date();
   syncMonth(now.getFullYear(), now.getMonth() + 1).then(ok => {

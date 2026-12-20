@@ -100,11 +100,21 @@
     </div>
   </section>
 
-  <!-- SETTINGS VIEW (No Map!) -->
+  <!-- SETTINGS VIEW (First-Run Setup & Launch View — No Map!) -->
   <section class="view-settings">
     <div class="settings-header" data-tauri-drag-region>
-      <span class="settings-title">Widget Settings</span>
-      <button class="h-btn" id="btn-back-main">← Back</button>
+      <span class="settings-title" id="settings-title">Prayer Times Setup</span>
+      <button class="h-btn" id="btn-back-main">← Widget</button>
+    </div>
+
+    <div class="s-group">
+      <div class="s-label">Widget Style</div>
+      <div class="four-col" id="mode-seg">
+        <button class="seg-btn" data-mode="pill">Pill</button>
+        <button class="seg-btn" data-mode="standard">Card</button>
+        <button class="seg-btn" data-mode="quote">Quote</button>
+        <button class="seg-btn" data-mode="expanded">Full</button>
+      </div>
     </div>
 
     <div class="s-group">
@@ -130,12 +140,13 @@
         <input type="number" step="0.0001" id="input-lng" class="s-input" placeholder="31.2357">
       </div>
       <div class="two-col">
-        <button class="s-btn primary" id="btn-save-loc">Save &amp; Sync</button>
+        <button class="s-btn" id="btn-save-loc">Sync Times</button>
         <button class="s-btn" id="btn-detect-loc">Auto IP City</button>
       </div>
     </div>
 
     <div class="s-group">
+      <label class="s-toggle"><span>Always on Top</span><input type="checkbox" id="chk-ontop" checked></label>
       <label class="s-toggle"><span>24-Hour Time Format</span><input type="checkbox" id="chk-hour24"></label>
       <label class="s-toggle"><span>15-Min Before Alert</span><input type="checkbox" id="chk-before" checked></label>
       <label class="s-toggle"><span>15-Min After Check-in</span><input type="checkbox" id="chk-after" checked></label>
@@ -143,16 +154,18 @@
     </div>
 
     <div class="s-group">
-      <div class="s-label">Snap to Corner</div>
-      <div class="four-col">
-        <button class="s-btn" data-snap="top-left">↖ TL</button>
-        <button class="s-btn" data-snap="top-right">↗ TR</button>
-        <button class="s-btn" data-snap="bottom-left">↙ BL</button>
-        <button class="s-btn" data-snap="bottom-right">↘ BR</button>
+      <div class="s-label">Widget Corner</div>
+      <div class="four-col" id="corner-seg">
+        <button class="seg-btn" data-snap="top-left">↖ TL</button>
+        <button class="seg-btn" data-snap="top-right">↗ TR</button>
+        <button class="seg-btn" data-snap="bottom-left">↙ BL</button>
+        <button class="seg-btn" data-snap="bottom-right">↘ BR</button>
       </div>
     </div>
 
-    <div class="two-col" style="margin-top:4px;">
+    <button class="s-btn primary start-widget-btn" id="btn-start-widget">Save &amp; Start Widget →</button>
+
+    <div class="two-col">
       <button class="s-btn" id="btn-test-notif">Test Alert</button>
       <button class="s-btn danger" id="btn-quit">Quit App</button>
     </div>

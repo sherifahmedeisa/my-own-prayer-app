@@ -1,5 +1,5 @@
 /* Offline-first Service Worker for Prayer Times */
-const CACHE_NAME = 'prayer-times-v9';
+const CACHE_NAME = 'prayer-times-v10';
 const TILE_CACHE_NAME = 'map-tiles-v1';
 const APP_SHELL = [
   './',

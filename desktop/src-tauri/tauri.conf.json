@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Prayer Times Widget",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.prayertimes.widget",
   "build": {
     "frontendDist": "../ui"
@@ -12,16 +12,17 @@
       {
         "label": "main",
         "title": "Prayer Times Widget",
-        "width": 348,
-        "height": 200,
+        "width": 388,
+        "height": 580,
         "resizable": false,
         "decorations": false,
         "transparent": true,
-        "alwaysOnTop": true,
-        "skipTaskbar": true,
+        "alwaysOnTop": false,
+        "skipTaskbar": false,
         "shadow": false,
         "visible": true,
-        "center": false
+        "center": true,
+        "additionalBrowserArgs": "--disable-extensions --disable-sync --disable-translate --disable-background-networking --disable-default-apps --disable-component-update --disable-features=Translate,OptimizationHints,MediaRouter,BackForwardCache --renderer-process-limit=1 --js-flags=--max-old-space-size=32"
       }
     ],
     "security": {
@@ -30,6 +31,11 @@
   },
   "bundle": {
     "active": true,
+    "publisher": "sherifahmedeisa",
+    "copyright": "Copyright (c) 2026 sherifahmedeisa",
+    "category": "Utility",
+    "shortDescription": "Lightweight offline-first Islamic Prayer Times desktop widget",
+    "longDescription": "Ultra-lightweight Rust & Tauri v2 desktop prayer times countdown widget with offline solar calculation, UmmahAPI sync, daily reminders, and 4 compact widget layouts.",
     "targets": "all",
     "icon": [
       "icons/icon.ico",
