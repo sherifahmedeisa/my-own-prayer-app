@@ -2,5 +2,7 @@
 <resources>
     <string name="app_name">Prayer Times</string>
     <string name="widget_name">Prayer Times Counter</string>
-    <string name="widget_description">Live countdown to next prayer and daily prayer schedule</string>
+    <string name="widget_description">Standard 4×2 live countdown widget with progress bar and 5-prayer strip</string>
+    <string name="widget_pill_description">Compact 4×1 pill widget showing next prayer and live countdown</string>
+    <string name="widget_quote_description">4×2 daily Dua / Quran / Hadith reminder with live prayer countdown</string>
 </resources>

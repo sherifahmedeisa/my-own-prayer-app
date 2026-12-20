@@ -1,36 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/map_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="@color/bg_dark">
+    android:background="@color/bg_dark"
+    android:orientation="vertical">
 
     <!-- Top Action Bar -->
     <LinearLayout
         android:id="@+id/map_header"
         android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:orientation="horizontal"
+        android:layout_height="58dp"
+        android:background="#0C1411"
         android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:background="#0D1512">
+        android:orientation="horizontal"
+        android:paddingStart="10dp"
+        android:paddingEnd="14dp">
 
         <Button
             android:id="@+id/btn_back"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="?android:attr/selectableItemBackgroundBorderless"
             android:text="←"
             android:textColor="@color/gold"
-            android:textSize="20sp"
-            android:background="?android:attr/selectableItemBackgroundBorderless" />
+            android:textSize="20sp" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
             android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_marginStart="8dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/tv_map_title"
@@ -42,13 +43,48 @@
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/tv_map_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="7,200+ Egyptian GIS Mosques Indexed Offline"
+                android:text="Tap map or drag pin · No GPS needed"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_use_pin_prayers"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/button_outline_bg"
+            android:minWidth="0dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:text="Use Pin"
+            android:textAllCaps="false"
+            android:textColor="@color/gold"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
     </LinearLayout>
+
+    <!-- Offline Area Quick-Jump Chips -->
+    <HorizontalScrollView
+        android:id="@+id/area_chips_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="#0C1411"
+        android:paddingStart="12dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="8dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/area_chips_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
 
     <!-- Main Map Container -->
     <FrameLayout
@@ -61,23 +97,41 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- Floating Live Radar / Compass Indicator -->
+        <!-- Floating Live Compass Indicator -->
         <LinearLayout
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:id="@+id/compass_card"
+            android:layout_width="52dp"
+            android:layout_height="52dp"
             android:layout_gravity="top|end"
-            android:layout_margin="16dp"
+            android:layout_margin="12dp"
             android:background="@drawable/card_bg"
-            android:gravity="center"
-            android:elevation="6dp">
+            android:elevation="6dp"
+            android:gravity="center">
 
             <ImageView
                 android:id="@+id/img_compass_arrow"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:src="@android:drawable/ic_menu_compass"
-                android:tint="@color/gold" />
+                android:layout_width="26dp"
+                android:layout_height="26dp"
+                android:contentDescription="Mosque Bearing Compass"
+                android:src="@drawable/ic_compass_arrow" />
         </LinearLayout>
+
+        <!-- Subtle Offline Pin Hint Pill -->
+        <TextView
+            android:id="@+id/tv_pin_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/badge_gold_bg"
+            android:paddingStart="12dp"
+            android:paddingTop="4dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="4dp"
+            android:text="🔒 Private offline pin · Tap map or drag pin"
+            android:textColor="@color/gold"
+            android:textSize="11sp"
+            android:textStyle="bold" />
     </FrameLayout>
 
     <!-- Bottom Mosque Card -->
@@ -85,35 +139,38 @@
         android:id="@+id/card_nearest_summary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:layout_margin="12dp"
         android:background="@drawable/card_bg"
-        android:padding="16dp"
-        android:layout_margin="12dp">
+        android:orientation="vertical"
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-            <TextView
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:text="🕌"
-                android:textSize="20sp"
-                android:gravity="center" />
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/badge_gold_bg"
+                android:contentDescription="Mosque"
+                android:padding="8dp"
+                android:src="@drawable/ic_mosque" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:orientation="vertical"
-                android:layout_marginStart="8dp">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tv_nearest_name"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:singleLine="true"
                     android:text="Searching nearest mosque..."
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
@@ -132,7 +189,7 @@
                     android:id="@+id/tv_nearest_sub"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Offline GIS Layer"
+                    android:text="Offline GIS Layer · 7,213 Mosques"
                     android:textColor="@color/text_muted"
                     android:textSize="11sp" />
             </LinearLayout>
@@ -142,12 +199,12 @@
             android:id="@+id/btn_open_external_nav"
             android:layout_width="match_parent"
             android:layout_height="44dp"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="10dp"
             android:background="@drawable/button_gold_bg"
-            android:text="🧭 Start Road Navigation"
+            android:text="Start Road Navigation"
+            android:textAllCaps="false"
             android:textColor="@color/bg_dark"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
-
 </LinearLayout>

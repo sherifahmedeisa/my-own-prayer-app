@@ -1,557 +1,969 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/root_scroll"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/bg_dark"
-    android:fillViewport="true">
+    android:orientation="vertical">
 
+    <!-- Persistent Compact Top Header -->
     <LinearLayout
-        android:id="@+id/main_container"
+        android:id="@+id/header_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp">
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingTop="14dp"
+        android:paddingEnd="18dp"
+        android:paddingBottom="10dp">
 
-        <!-- Top Bar -->
+        <ImageView
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="App Icon"
+            android:src="@mipmap/ic_launcher" />
+
         <LinearLayout
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="16dp">
-
-            <ImageView
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:src="@mipmap/ic_launcher"
-                android:contentDescription="App Icon" />
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tv_title"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Prayer Times"
-                    android:textColor="@color/text_primary"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tv_subtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Cairo, Egypt"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="13sp" />
-            </LinearLayout>
-
-            <Button
-                android:id="@+id/btn_theme_toggle"
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:background="@drawable/button_outline_bg"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:layout_marginEnd="6dp"
-                android:text="🎨 Dark"
-                android:textColor="@color/gold"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+            android:layout_marginStart="11dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
             <TextView
-                android:id="@+id/tv_sync_badge"
+                android:id="@+id/tv_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/badge_gold_bg"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="4dp"
-                android:paddingBottom="4dp"
-                android:text="Offline Ready"
-                android:textColor="@color/gold"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <!-- Hero Countdown Card -->
-        <LinearLayout
-            android:id="@+id/card_hero"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:padding="22dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:id="@+id/tv_hero_next_label"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="NEXT PRAYER"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:letterSpacing="0.1"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_hero_prayer_name"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Fajr · الفجر"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="Prayer Times"
                 android:textColor="@color/text_primary"
-                android:textSize="22sp"
+                android:textSize="18sp"
                 android:textStyle="bold" />
 
             <TextView
-                android:id="@+id/tv_hero_countdown"
+                android:id="@+id/tv_subtitle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:text="00:00:00"
-                android:textColor="@color/gold"
-                android:textSize="40sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_hero_prayer_time"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Today at 5:30 AM"
+                android:ellipsize="end"
+                android:singleLine="true"
+                android:text="Cairo, Egypt"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
-        <!-- Nearest Mosque GIS Radar Card -->
-        <LinearLayout
-            android:id="@+id/card_nearest_mosque"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp"
-            android:clickable="true"
-            android:focusable="true">
+        <Button
+            android:id="@+id/btn_theme_toggle"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:background="@drawable/button_outline_bg"
+            android:minWidth="0dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="Dark"
+            android:textAllCaps="false"
+            android:textColor="@color/gold"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
+    <!-- Scrollable Tab Content Area -->
+    <ScrollView
+        android:id="@+id/root_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="12dp">
+
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- ================= TAB 1: PRAYERS ================= -->
             <LinearLayout
+                android:id="@+id/tab_prayers"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical">
+                android:orientation="vertical"
+                android:visibility="visible">
 
-                <TextView
-                    android:id="@+id/tv_mosque_icon"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
-                    android:text="🕌"
-                    android:textSize="22sp"
-                    android:gravity="center"
-                    android:background="@drawable/button_outline_bg" />
-
+                <!-- Sync & Hijri Status Row -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/status_pill_bar"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical"
-                    android:layout_marginStart="12dp">
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/card_bg"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="12dp"
+                    android:paddingTop="8dp"
+                    android:paddingEnd="12dp"
+                    android:paddingBottom="8dp">
 
                     <TextView
-                        android:id="@+id/tv_mosque_title"
+                        android:id="@+id/tv_sync_badge"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="Offline Ready"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_hijri_date"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="NEAREST MOSQUE · أقرب مسجد"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/badge_gold_bg"
+                        android:paddingStart="8dp"
+                        android:paddingTop="2dp"
+                        android:paddingEnd="8dp"
+                        android:paddingBottom="2dp"
+                        android:text=""
                         android:textColor="@color/gold"
                         android:textSize="11sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="0.08" />
-
-                    <TextView
-                        android:id="@+id/tv_mosque_nearest_name"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Finding nearest mosque..."
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:layout_marginTop="2dp" />
-
-                    <TextView
-                        android:id="@+id/tv_mosque_nearest_dist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Offline GIS Layer (7,200+ Mosques)"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:layout_marginTop="2dp" />
+                        android:textStyle="bold" />
                 </LinearLayout>
 
-                <Button
-                    android:id="@+id/btn_view_mosques_map"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:background="@drawable/button_outline_bg"
-                    android:text="Map ↗"
-                    android:textColor="@color/gold"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Daily Prayer Times Schedule Card -->
-        <LinearLayout
-            android:id="@+id/card_schedule"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:id="@+id/tv_schedule_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="TODAY'S SCHEDULE"
-                android:textColor="@color/text_secondary"
-                android:textSize="12sp"
-                android:letterSpacing="0.08"
-                android:textStyle="bold"
-                android:layout_marginBottom="12dp" />
-
-            <!-- Fajr -->
-            <LinearLayout
-                android:id="@+id/row_fajr"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_fajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Fajr · الفجر" android:textColor="@color/text_primary" android:textSize="15sp" />
-                <TextView android:id="@+id/time_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Sunrise -->
-            <LinearLayout
-                android:id="@+id/row_sunrise"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sunrise · الشروق" android:textColor="@color/text_secondary" android:textSize="14sp" />
-                <TextView android:id="@+id/time_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_secondary" android:textSize="14sp" />
-            </LinearLayout>
-
-            <!-- Dhuhr -->
-            <LinearLayout
-                android:id="@+id/row_dhuhr"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_dhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dhuhr · الظهر" android:textColor="@color/text_primary" android:textSize="15sp" />
-                <TextView android:id="@+id/time_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Asr -->
-            <LinearLayout
-                android:id="@+id/row_asr"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_asr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Asr · العصر" android:textColor="@color/text_primary" android:textSize="15sp" />
-                <TextView android:id="@+id/time_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Maghrib -->
-            <LinearLayout
-                android:id="@+id/row_maghrib"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_maghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Maghrib · المغرب" android:textColor="@color/text_primary" android:textSize="15sp" />
-                <TextView android:id="@+id/time_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-            </LinearLayout>
-
-            <!-- Isha -->
-            <LinearLayout
-                android:id="@+id/row_isha"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:padding="10dp"
-                android:gravity="center_vertical">
-                <TextView android:id="@+id/name_isha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Isha · العشاء" android:textColor="@color/text_primary" android:textSize="15sp" />
-                <TextView android:id="@+id/time_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- Prayer Reminders & Haptics Settings Card -->
-        <LinearLayout
-            android:id="@+id/card_reminders"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="18dp"
-            android:layout_marginBottom="16dp">
-
-            <TextView
-                android:id="@+id/tv_reminders_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🔔 PRAYER REMINDERS &amp; HAPTICS"
-                android:textColor="@color/gold"
-                android:textSize="12sp"
-                android:letterSpacing="0.08"
-                android:textStyle="bold"
-                android:layout_marginBottom="12dp" />
-
-            <!-- Master Toggle -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
-                <TextView
-                    android:id="@+id/tv_remind_master_label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Enable Reminders"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-                <Switch
-                    android:id="@+id/switch_reminders_master"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- 15m Before -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
-                <TextView
-                    android:id="@+id/tv_remind_before_label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="15 minutes BEFORE prayer"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
-                <Switch
-                    android:id="@+id/switch_remind_before"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- 15m After -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
-                <TextView
-                    android:id="@+id/tv_remind_after_label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="15 minutes AFTER prayer"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
-                <Switch
-                    android:id="@+id/switch_remind_after"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- Haptic Vibration -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
-                <TextView
-                    android:id="@+id/tv_haptic_label"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="Haptic Feedback (Vibrate)"
-                    android:textColor="@color/text_secondary"
-                    android:textSize="14sp" />
-                <Switch
-                    android:id="@+id/switch_haptic"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
-            </LinearLayout>
-
-            <!-- AOD Live Ticker -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                <!-- Elevated Hero Countdown Card -->
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:id="@+id/card_hero"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/hero_card_bg"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="22dp">
+
                     <TextView
-                        android:id="@+id/tv_aod_label"
+                        android:id="@+id/tv_hero_next_label"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Lock Screen &amp; AOD Live Ticker"
-                        android:textColor="@color/text_primary"
-                        android:textSize="14sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tv_aod_sublabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Shows live ticking countdown on Samsung Always On Display"
+                        android:letterSpacing="0.14"
+                        android:text="NEXT PRAYER"
                         android:textColor="@color/text_secondary"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_hero_prayer_name"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Fajr · الفجر"
+                        android:textColor="@color/text_primary"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_hero_countdown"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:fontFeatureSettings="tnum"
+                        android:letterSpacing="-0.02"
+                        android:text="00:00:00"
+                        android:textColor="@color/gold"
+                        android:textSize="44sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_hero_prayer_time"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="at 5:30 AM"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <ProgressBar
+                        android:id="@+id/progress_prayer"
+                        style="?android:attr/progressBarStyleHorizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="6dp"
+                        android:layout_marginTop="16dp"
+                        android:max="100"
+                        android:progress="0"
+                        android:progressDrawable="@drawable/progress_gold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_prev_prayer"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Prev: —"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+
+                        <TextView
+                            android:id="@+id/tv_elapsed_pct"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="0% elapsed"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Daily Prayer Times Schedule Card -->
+                <LinearLayout
+                    android:id="@+id/card_schedule"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="6dp"
+                        android:paddingEnd="6dp">
+
+                        <TextView
+                            android:id="@+id/tv_schedule_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.1"
+                            android:text="TODAY'S SCHEDULE"
+                            android:textColor="@color/gold"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_method_pill"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Egyptian · Shafi"
+                            android:textColor="@color/text_muted"
+                            android:textSize="11sp" />
+                    </LinearLayout>
+
+                    <!-- Fajr -->
+                    <LinearLayout
+                        android:id="@+id/row_fajr"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp">
+                        <TextView android:id="@+id/name_fajr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Fajr · الفجر" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/badge_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:background="@drawable/pill_next_dark" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="NEXT" android:textColor="#080B09" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" />
+                        <TextView android:id="@+id/time_fajr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Sunrise -->
+                    <LinearLayout
+                        android:id="@+id/row_sunrise"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="10dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="10dp">
+                        <TextView android:id="@+id/name_sunrise" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Sunrise · الشروق" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                        <TextView android:id="@+id/time_sunrise" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <!-- Dhuhr -->
+                    <LinearLayout
+                        android:id="@+id/row_dhuhr"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp">
+                        <TextView android:id="@+id/name_dhuhr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Dhuhr · الظهر" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/badge_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:background="@drawable/pill_next_dark" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="NEXT" android:textColor="#080B09" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" />
+                        <TextView android:id="@+id/time_dhuhr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Asr -->
+                    <LinearLayout
+                        android:id="@+id/row_asr"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp">
+                        <TextView android:id="@+id/name_asr" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Asr · العصر" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/badge_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:background="@drawable/pill_next_dark" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="NEXT" android:textColor="#080B09" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" />
+                        <TextView android:id="@+id/time_asr" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Maghrib -->
+                    <LinearLayout
+                        android:id="@+id/row_maghrib"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="4dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp">
+                        <TextView android:id="@+id/name_maghrib" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Maghrib · المغرب" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/badge_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:background="@drawable/pill_next_dark" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="NEXT" android:textColor="#080B09" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" />
+                        <TextView android:id="@+id/time_maghrib" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <!-- Isha -->
+                    <LinearLayout
+                        android:id="@+id/row_isha"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingStart="12dp"
+                        android:paddingTop="11dp"
+                        android:paddingEnd="12dp"
+                        android:paddingBottom="11dp">
+                        <TextView android:id="@+id/name_isha" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Isha · العشاء" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:id="@+id/badge_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:background="@drawable/pill_next_dark" android:paddingStart="7dp" android:paddingTop="2dp" android:paddingEnd="7dp" android:paddingBottom="2dp" android:text="NEXT" android:textColor="#080B09" android:textSize="9sp" android:textStyle="bold" android:visibility="gone" />
+                        <TextView android:id="@+id/time_isha" android:layout_width="wrap_content" android:layout_height="wrap_content" android:fontFeatureSettings="tnum" android:text="--:--" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Daily Reminder / Quote from UmmahAPI -->
+                <LinearLayout
+                    android:id="@+id/card_quote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="15dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="8dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:id="@+id/tv_quote_title"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:letterSpacing="0.09"
+                            android:text="DAILY REMINDER"
+                            android:textColor="@color/gold"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_quote_type"
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:layout_marginEnd="6dp"
+                            android:background="@drawable/button_outline_bg"
+                            android:minWidth="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="Dua"
+                            android:textAllCaps="false"
+                            android:textColor="@color/gold"
+                            android:textSize="11sp"
+                            android:textStyle="bold" />
+
+                        <Button
+                            android:id="@+id/btn_quote_next"
+                            android:layout_width="wrap_content"
+                            android:layout_height="28dp"
+                            android:background="@drawable/button_outline_bg"
+                            android:minWidth="0dp"
+                            android:paddingStart="10dp"
+                            android:paddingEnd="10dp"
+                            android:text="↻"
+                            android:textColor="@color/gold"
+                            android:textSize="12sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_quote_ar"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:lineSpacingMultiplier="1.35"
+                        android:text="رَبِّ زِدْنِي عِلْمًا"
+                        android:textColor="@color/gold"
+                        android:textSize="18sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_quote_en"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:ellipsize="end"
+                        android:lineSpacingExtra="2dp"
+                        android:maxLines="5"
+                        android:text="My Lord, increase me in knowledge."
+                        android:textColor="@color/text_primary"
+                        android:textSize="13sp" />
+
+                    <TextView
+                        android:id="@+id/tv_quote_source"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="Quran 20:114 · UmmahAPI"
+                        android:textColor="@color/text_muted"
                         android:textSize="11sp" />
                 </LinearLayout>
-                <Switch
-                    android:id="@+id/switch_aod_ticker"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+
+                <!-- Nearest Mosque Compact Banner -->
+                <LinearLayout
+                    android:id="@+id/card_nearest_mosque"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/card_bg"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="14dp">
+
+                    <ImageView
+                        android:id="@+id/img_banner_mosque"
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:background="@drawable/badge_gold_bg"
+                        android:contentDescription="Nearest Mosque"
+                        android:padding="8dp"
+                        android:src="@drawable/ic_mosque" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/tv_mosque_title"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:letterSpacing="0.08"
+                            android:text="NEAREST MOSQUE"
+                            android:textColor="@color/gold"
+                            android:textSize="10sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_mosque_nearest_name"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:singleLine="true"
+                            android:text="Finding nearest mosque..."
+                            android:textColor="@color/text_primary"
+                            android:textSize="14sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/tv_mosque_nearest_dist"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="7,200+ Offline Egyptian Mosques"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_view_mosques_map"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:minWidth="0dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="Map"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- Test Reminder Button -->
-            <Button
-                android:id="@+id/btn_test_reminder"
+            <!-- ================= TAB 2: MOSQUES ================= -->
+            <LinearLayout
+                android:id="@+id/tab_mosques"
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
-                android:layout_marginTop="10dp"
-                android:background="@drawable/button_outline_bg"
-                android:text="⚡ Test Haptic &amp; Notification Now"
-                android:textColor="@color/gold"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
 
-        <!-- Home Widget Action Card -->
+                <LinearLayout
+                    android:id="@+id/card_mosque_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/hero_card_bg"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <TextView
+                        android:id="@+id/tv_mosques_tab_eyebrow"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.1"
+                        android:text="OFFLINE GIS MOSQUE FINDER"
+                        android:textColor="@color/gold"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_mosques_tab_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="Nearby Mosques"
+                        android:textColor="@color/text_primary"
+                        android:textSize="21sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_mosques_tab_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="7,213 Egyptian mosques indexed locally on device — works with zero internet."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <Button
+                        android:id="@+id/btn_open_full_map"
+                        android:layout_width="match_parent"
+                        android:layout_height="46dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/button_gold_bg"
+                        android:text="Open Interactive Offline Map"
+                        android:textAllCaps="false"
+                        android:textColor="@color/bg_dark"
+                        android:textSize="14sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/card_nearby_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:id="@+id/tv_nearby_list_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:layout_marginBottom="10dp"
+                        android:letterSpacing="0.08"
+                        android:text="CLOSEST TO YOUR LOCATION"
+                        android:textColor="@color/gold"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/nearby_mosques_container"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- ================= TAB 3: SETTINGS ================= -->
+            <LinearLayout
+                android:id="@+id/tab_settings"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <!-- Reminders & Haptics Card -->
+                <LinearLayout
+                    android:id="@+id/card_reminders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tv_reminders_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:letterSpacing="0.09"
+                        android:text="PRAYER REMINDERS &amp; HAPTICS"
+                        android:textColor="@color/gold"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+                        <TextView android:id="@+id/tv_remind_master_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Enable Reminders" android:textColor="@color/text_primary" android:textSize="15sp" android:textStyle="bold" />
+                        <Switch android:id="@+id/switch_reminders_master" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+                        <TextView android:id="@+id/tv_remind_before_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="15 minutes before prayer" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                        <Switch android:id="@+id/switch_remind_before" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+                        <TextView android:id="@+id/tv_remind_after_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="15 minutes after prayer" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                        <Switch android:id="@+id/switch_remind_after" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+                        <TextView android:id="@+id/tv_haptic_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Haptic Vibration" android:textColor="@color/text_secondary" android:textSize="14sp" />
+                        <Switch android:id="@+id/switch_haptic" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp">
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+                            <TextView android:id="@+id/tv_aod_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Lock Screen &amp; AOD Ticker" android:textColor="@color/text_primary" android:textSize="14sp" android:textStyle="bold" />
+                            <TextView android:id="@+id/tv_aod_sublabel" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Live countdown on lock screen and Always On Display" android:textColor="@color/text_secondary" android:textSize="11sp" />
+                        </LinearLayout>
+                        <Switch android:id="@+id/switch_aod_ticker" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_test_reminder"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:text="Test Notification &amp; Haptic"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- Home Screen Widget Card -->
+                <LinearLayout
+                    android:id="@+id/card_widget"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="14dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tv_widget_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="6dp"
+                        android:letterSpacing="0.09"
+                        android:text="HOME SCREEN WIDGET"
+                        android:textColor="@color/gold"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_widget_desc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="12dp"
+                        android:lineSpacingExtra="3dp"
+                        android:text="Keep track of prayer times with a live-ticking countdown and progress bar right on your home screen."
+                        android:textColor="@color/text_secondary"
+                        android:textSize="13sp" />
+
+                    <Button
+                        android:id="@+id/btn_add_widget"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/button_gold_bg"
+                        android:text="Pin Standard Countdown (4×2)"
+                        android:textAllCaps="false"
+                        android:textColor="@color/bg_dark"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_add_pill_widget"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:text="Pin Compact Pill Widget (4×1)"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_add_quote_widget"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:text="Pin Daily Reminder Widget (4×2)"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_widget_note"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:text="Or long-press an empty spot on your home screen &gt; Widgets &gt; Prayer Times."
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <!-- Display, Location & Sync Card -->
+                <LinearLayout
+                    android:id="@+id/card_actions"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:background="@drawable/card_bg"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:id="@+id/tv_display_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:letterSpacing="0.09"
+                        android:text="DISPLAY &amp; SYNC"
+                        android:textColor="@color/gold"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginBottom="10dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView
+                            android:id="@+id/tv_hour24_label"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Use 24-Hour Time Format"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="14sp" />
+                        <Switch
+                            android:id="@+id/switch_hour24"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <Button
+                        android:id="@+id/btn_location"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:layout_marginBottom="8dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:text="Use Device Location (GPS)"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <Button
+                        android:id="@+id/btn_sync"
+                        android:layout_width="match_parent"
+                        android:layout_height="44dp"
+                        android:background="@drawable/button_outline_bg"
+                        android:text="Sync Now with UmmahAPI"
+                        android:textAllCaps="false"
+                        android:textColor="@color/gold"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tv_info"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="Location: Cairo, Egypt\nOffline solar engine ready at all times."
+                        android:textColor="@color/text_muted"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+
+    <!-- Floating Rounded Bottom Navigation Bar -->
+    <LinearLayout
+        android:id="@+id/bottom_nav"
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bottom_nav_bg"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="6dp">
+
         <LinearLayout
-            android:id="@+id/card_widget"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="18dp"
-            android:layout_marginBottom="16dp">
-
+            android:id="@+id/nav_prayers"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@drawable/nav_pill_active"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_icon_prayers"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:contentDescription="Prayers"
+                android:src="@drawable/ic_prayer" />
             <TextView
-                android:id="@+id/tv_widget_title"
+                android:id="@+id/nav_label_prayers"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="HOME SCREEN WIDGET"
+                android:layout_marginTop="2dp"
+                android:text="Prayers"
                 android:textColor="@color/gold"
-                android:textSize="12sp"
-                android:letterSpacing="0.08"
-                android:textStyle="bold"
-                android:layout_marginBottom="6dp" />
-
-            <TextView
-                android:id="@+id/tv_widget_desc"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Keep track of prayer times with a live live-ticking countdown right on your home screen."
-                android:textColor="@color/text_secondary"
-                android:textSize="13sp"
-                android:lineSpacingExtra="3dp"
-                android:layout_marginBottom="14dp" />
-
-            <Button
-                android:id="@+id/btn_add_widget"
-                android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:background="@drawable/button_gold_bg"
-                android:text="★ Add Widget to Home Screen"
-                android:textColor="@color/bg_dark"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_widget_note"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Or long-press an empty spot on your home screen &gt; tap Widgets &gt; choose Prayer Times."
-                android:textColor="@color/text_muted"
-                android:textSize="11sp" />
-        </LinearLayout>
-
-        <!-- Refresh / Actions Card -->
-        <LinearLayout
-            android:id="@+id/card_actions"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@drawable/card_bg"
-            android:orientation="vertical"
-            android:padding="16dp"
-            android:layout_marginBottom="24dp">
-
-            <Button
-                android:id="@+id/btn_location"
-                android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:background="@drawable/button_outline_bg"
-                android:text="📍 Use Device Location (GPS)"
-                android:textColor="@color/gold"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:layout_marginBottom="10dp" />
-
-            <Button
-                android:id="@+id/btn_sync"
-                android:layout_width="match_parent"
-                android:layout_height="46dp"
-                android:background="@drawable/button_outline_bg"
-                android:text="↻ Sync Now with UmmahAPI"
-                android:textColor="@color/gold"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/tv_info"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Location: Cairo, Egypt\nDaily sync active: if offline, will automatically wait to fetch once online."
-                android:textColor="@color/text_muted"
                 android:textSize="11sp"
-                android:lineSpacingExtra="2dp" />
+                android:textStyle="bold" />
         </LinearLayout>
 
+        <LinearLayout
+            android:id="@+id/nav_mosques"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_icon_mosques"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:alpha="0.55"
+                android:contentDescription="Mosques"
+                android:src="@drawable/ic_mosque" />
+            <TextView
+                android:id="@+id/nav_label_mosques"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Mosques"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/nav_settings"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:orientation="vertical">
+            <ImageView
+                android:id="@+id/nav_icon_settings"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:alpha="0.55"
+                android:contentDescription="Settings"
+                android:src="@drawable/ic_settings" />
+            <TextView
+                android:id="@+id/nav_label_settings"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="Settings"
+                android:textColor="@color/text_secondary"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+</LinearLayout>

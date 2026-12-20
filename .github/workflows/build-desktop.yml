@@ -1,0 +1,61 @@
+name: Build Desktop Widget (Rust / Tauri)
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Windows Tauri Installer
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo registry & build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri -> target
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build Windows App & Installers
+        working-directory: desktop
+        run: cargo tauri build
+
+      - name: Collect Installer Artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-desktop | Out-Null
+          Get-ChildItem -Path desktop/src-tauri/target/release/bundle -Recurse -Include *.exe,*.msi | Copy-Item -Destination dist-desktop -Force
+          Get-ChildItem dist-desktop
+
+      - name: Upload Desktop Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrayerTimes-Desktop-Windows
+          path: dist-desktop/*
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Attach Desktop Installers to GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main'
+        with:
+          tag_name: latest
+          files: dist-desktop/*
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

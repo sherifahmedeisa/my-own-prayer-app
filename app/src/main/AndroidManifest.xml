@@ -49,6 +49,41 @@
         </receiver>
 
         <receiver
+            android:name=".PrayerPillWidget"
+            android:exported="true"
+            android:label="Prayer Times Pill">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.prayer.widget.ACTION_PILL_REFRESH" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_pill_info" />
+        </receiver>
+
+        <receiver
+            android:name=".PrayerQuoteWidget"
+            android:exported="true"
+            android:label="Prayer Times Daily Reminder">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.prayer.widget.ACTION_QUOTE_REFRESH" />
+                <action android:name="com.prayer.widget.ACTION_QUOTE_NEXT" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quote_info" />
+        </receiver>
+
+        <receiver
             android:name=".PrayerNotificationReceiver"
             android:exported="false">
             <intent-filter>

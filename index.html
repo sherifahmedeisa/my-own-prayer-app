@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1512">
+<meta name="theme-color" content="#0d1512" id="meta-theme-color">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -17,74 +17,107 @@
   var q = new URLSearchParams(location.search);
   if (q.get('widget') === '1') {
     document.documentElement.classList.add('widget-mode');
+    var ws = q.get('style') || 'card';
+    if (ws !== 'card' && ws !== 'pill' && ws !== 'quote') ws = 'card';
+    document.documentElement.setAttribute('data-widget-style', ws);
   }
+  try {
+    var savedTheme = q.get('theme') || localStorage.getItem('pt_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  } catch (e) {}
 })();
 </script>
 
-<title>Prayer Times & Widget</title>
+<title>Prayer Times · Live Countdown &amp; Mosque Finder</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="leaflet.css" />
 <script src="leaflet.js"></script>
 
 <style>
 :root, [data-theme="dark"] {
-  --uw-bg: #0d1512;
-  --uw-surface: #141c18;
-  --uw-card: #0f1814;
-  --uw-border: #1e2e27;
-  --uw-border-subtle: #263d32;
+  --uw-bg: #0c1411;
+  --uw-surface: #121d18;
+  --uw-surface-elev: #16241e;
+  --uw-card: #0f1915;
+  --uw-border: #1e2f28;
+  --uw-border-subtle: #284035;
   --uw-text: #f4f7f5;
-  --uw-text2: #8fa898;
-  --uw-text3: #526b5c;
+  --uw-text2: #93ad9d;
+  --uw-text3: #5b7566;
   --uw-gold: #f5c030;
-  --uw-gold2: #d4a020;
+  --uw-gold2: #d8a51d;
   --uw-gold-bg: rgba(245, 192, 48, 0.12);
-  --uw-gold-border: rgba(245, 192, 48, 0.35);
-  --uw-active: #1a2b22;
-  --page: #080b09;
-}
-
-[data-theme="light"] {
-  --uw-bg: #fafaf7;
-  --uw-surface: #ffffff;
-  --uw-card: #f2f2eb;
-  --uw-border: #e8e8e0;
-  --uw-border-subtle: #d6d6ce;
-  --uw-text: #1a1a1a;
-  --uw-text2: #5a5a5a;
-  --uw-text3: #8a8a8a;
-  --uw-gold: #b8902a;
-  --uw-gold2: #9a7620;
-  --uw-gold-bg: rgba(184, 144, 42, 0.12);
-  --uw-gold-border: rgba(184, 144, 42, 0.3);
-  --uw-active: #f0e8d0;
-  --page: #eeeee8;
+  --uw-gold-border: rgba(245, 192, 48, 0.36);
+  --uw-on-gold: #09100c;
+  --uw-green: #4ade80;
+  --uw-blue: #60a5fa;
+  --uw-active: #1a2d24;
+  --page: #070b09;
+  --page-glow: radial-gradient(circle at 18% 0%, rgba(245, 192, 48, 0.08), transparent 42%),
+               radial-gradient(circle at 90% 100%, rgba(56, 189, 130, 0.06), transparent 45%);
+  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 6px 20px rgba(0, 0, 0, 0.25);
 }
 
 [data-theme="cream"] {
   --uw-bg: #f5efe1;
-  --uw-surface: #faf5ea;
-  --uw-card: #ece3cf;
-  --uw-border: #e0d4ba;
-  --uw-border-subtle: #d0c0a0;
-  --uw-text: #3a2e1a;
-  --uw-text2: #6b5a3e;
-  --uw-text3: #9c8866;
-  --uw-gold: #8a6f3a;
-  --uw-gold2: #6d5528;
-  --uw-gold-bg: rgba(138, 111, 58, 0.12);
-  --uw-gold-border: rgba(138, 111, 58, 0.3);
-  --uw-active: #e6dac1;
+  --uw-surface: #fbf7ee;
+  --uw-surface-elev: #fffcf5;
+  --uw-card: #ede4d1;
+  --uw-border: #ded2b7;
+  --uw-border-subtle: #cbbba0;
+  --uw-text: #342817;
+  --uw-text2: #6b593d;
+  --uw-text3: #9a8666;
+  --uw-gold: #8a6d33;
+  --uw-gold2: #6f5626;
+  --uw-gold-bg: rgba(138, 109, 51, 0.12);
+  --uw-gold-border: rgba(138, 109, 51, 0.34);
+  --uw-on-gold: #fbf7ee;
+  --uw-green: #227a46;
+  --uw-blue: #2563eb;
+  --uw-active: #e7dbc2;
   --page: #e9e0cb;
+  --page-glow: radial-gradient(circle at 18% 0%, rgba(138, 109, 51, 0.10), transparent 45%),
+               radial-gradient(circle at 90% 100%, rgba(138, 109, 51, 0.06), transparent 45%);
+  --shadow-lg: 0 20px 55px rgba(52, 40, 23, 0.14);
+  --shadow-sm: 0 6px 18px rgba(52, 40, 23, 0.08);
+}
+
+[data-theme="light"] {
+  --uw-bg: #f7f8f6;
+  --uw-surface: #ffffff;
+  --uw-surface-elev: #ffffff;
+  --uw-card: #eff2ee;
+  --uw-border: #dfe4de;
+  --uw-border-subtle: #cdd4cc;
+  --uw-text: #151b18;
+  --uw-text2: #4e5d55;
+  --uw-text3: #7f8f86;
+  --uw-gold: #9a7416;
+  --uw-gold2: #7e5f10;
+  --uw-gold-bg: rgba(154, 116, 22, 0.10);
+  --uw-gold-border: rgba(154, 116, 22, 0.32);
+  --uw-on-gold: #ffffff;
+  --uw-green: #15803d;
+  --uw-blue: #2563eb;
+  --uw-active: #f1ebd7;
+  --page: #ebeee9;
+  --page-glow: radial-gradient(circle at 20% 0%, rgba(154, 116, 22, 0.08), transparent 42%);
+  --shadow-lg: 0 20px 55px rgba(21, 27, 24, 0.10);
+  --shadow-sm: 0 4px 14px rgba(21, 27, 24, 0.06);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { min-height: 100%; }
+
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-  background: var(--page);
+  background-color: var(--page);
+  background-image: var(--page-glow);
+  background-attachment: fixed;
   color: var(--uw-text);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
@@ -92,69 +125,20 @@ body {
   justify-content: center;
   align-items: flex-start;
   min-height: 100vh;
-  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-  -webkit-overflow-scrolling: touch;
+  padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
 }
 
-@media (max-width: 480px) {
-  body {
-    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
-  }
-  .app-container {
-    padding: 16px 14px !important;
-    border-radius: 16px !important;
-  }
-  .hero-counter {
-    font-size: 2.6rem !important;
-  }
-  .prayer-row {
-    padding: 8px 10px !important;
-  }
-  .btn-primary, .btn-outline {
-    min-height: 44px;
-  }
-}
+button, input, a { font-family: inherit; }
 
-/* Custom Map Markers & Styling */
-.leaflet-container {
-  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
-  background: var(--uw-bg) !important;
-}
-.user-gps-pulse {
-  width: 16px;
-  height: 16px;
-  background: #38bdf8;
-  border: 2px solid #ffffff;
-  border-radius: 50%;
-  box-shadow: 0 0 0 rgba(56, 189, 248, 0.6);
-  animation: pulseGps 2s infinite;
-}
-@keyframes pulseGps {
-  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
-  70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-}
-.mosque-map-pin {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  background: var(--uw-surface);
-  border: 2px solid var(--uw-gold);
-  border-radius: 50%;
-  font-size: 18px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
-}
-
+/* Main Container (Mobile default, Desktop 2-column Bento below) */
 .app-container {
   width: 100%;
-  max-width: 440px;
+  max-width: 480px;
   background: var(--uw-bg);
   border: 1px solid var(--uw-border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 12px 40px rgba(0,0,0,0.35);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow-lg);
   position: relative;
   overflow: hidden;
 }
@@ -165,7 +149,7 @@ body {
   top: 0; left: 0; right: 0;
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--uw-gold), transparent);
-  opacity: 0.8;
+  opacity: 0.9;
 }
 
 /* Header */
@@ -173,7 +157,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--uw-border);
 }
@@ -181,32 +167,49 @@ body {
 .uw-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 11px;
+  min-width: 0;
 }
 
 .uw-logo {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-sm);
 }
 
 .uw-title {
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 800;
   letter-spacing: -0.02em;
   color: var(--uw-text);
+  line-height: 1.15;
 }
 
 .uw-subtitle {
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   color: var(--uw-text2);
-  margin-top: 1px;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .uw-header-actions {
   display: flex;
   gap: 6px;
   align-items: center;
+  flex-wrap: wrap;
+}
+
+.theme-switcher {
+  display: inline-flex;
+  background: var(--uw-surface);
+  border: 1px solid var(--uw-border);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
 }
 
 .btn-icon {
@@ -218,158 +221,342 @@ body {
   padding: 6px 10px;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   text-decoration: none;
+  white-space: nowrap;
 }
+
 .btn-icon:hover {
   color: var(--uw-gold);
   border-color: var(--uw-gold-border);
+  background: var(--uw-surface-elev);
 }
+
+.theme-switcher .btn-icon {
+  border: none;
+  background: transparent;
+  padding: 5px 8px;
+  border-radius: 7px;
+}
+
 .theme-pill.active-theme {
-  color: var(--uw-gold) !important;
-  border-color: var(--uw-gold) !important;
-  background: var(--uw-gold-bg) !important;
+  color: var(--uw-on-gold) !important;
+  background: var(--uw-gold) !important;
   font-weight: 700;
 }
 
-/* Status Badge */
+/* Status Bar */
 .status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
   background: var(--uw-surface);
   border: 1px solid var(--uw-border);
-  border-radius: 10px;
-  padding: 6px 12px;
+  border-radius: 12px;
+  padding: 7px 12px;
   margin-bottom: 16px;
-  font-size: 0.72rem;
+  font-size: 0.73rem;
 }
+
+.status-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
 .badge-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #4ade80;
-  margin-right: 6px;
+  background: var(--uw-green);
+  flex-shrink: 0;
+  box-shadow: 0 0 8px currentColor;
 }
+
 .badge-text {
   color: var(--uw-text2);
   font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.badge-date {
+
+.status-dates {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   color: var(--uw-text3);
-  font-size: 0.7rem;
+  font-size: 0.71rem;
+  font-weight: 600;
+}
+
+.hijri-pill {
+  font-family: 'Amiri', serif;
+  font-size: 0.86rem;
+  color: var(--uw-gold);
+  background: var(--uw-gold-bg);
+  border: 1px solid var(--uw-gold-border);
+  padding: 0 8px;
+  border-radius: 999px;
+  line-height: 1.5;
+}
+
+/* Dashboard Grid (Single col mobile, 2-col PC) */
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+.col-left, .col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.utility-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+/* Surface Cards */
+.card {
+  background: var(--uw-surface);
+  border: 1px solid var(--uw-border);
+  border-radius: 18px;
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-accent {
+  background: var(--uw-card);
+  border-color: var(--uw-gold-border);
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.card-eyebrow {
+  font-size: 0.71rem;
+  font-weight: 800;
+  color: var(--uw-gold);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pill-muted {
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--uw-text2);
+  background: var(--uw-bg);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--uw-border);
+  white-space: nowrap;
 }
 
 /* Hero Countdown Card */
 .hero-card {
-  background: var(--uw-surface);
-  border: 1px solid var(--uw-border);
-  border-radius: 16px;
-  padding: 20px 16px;
-  text-align: center;
-  margin-bottom: 18px;
   position: relative;
+  text-align: center;
+  padding: 22px 18px 20px;
+  overflow: hidden;
+  background: linear-gradient(165deg, var(--uw-surface-elev) 0%, var(--uw-card) 100%);
+  border: 1px solid var(--uw-gold-border);
+}
+
+.hero-card.urgent {
+  animation: gentleGoldPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes gentleGoldPulse {
+  0%, 100% { box-shadow: var(--shadow-sm), 0 0 0 0 rgba(245, 192, 48, 0.0); }
+  50% { box-shadow: var(--shadow-sm), 0 0 28px 0 rgba(245, 192, 48, 0.18); }
+}
+
+.hero-ring-wrap {
+  position: relative;
+  width: 210px;
+  height: 210px;
+  margin: 0 auto 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.hero-ring-track {
+  fill: none;
+  stroke: var(--uw-border-subtle);
+  stroke-width: 7;
+  opacity: 0.55;
+}
+
+.hero-ring-fill {
+  fill: none;
+  stroke: var(--uw-gold);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.8s ease;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  padding: 8px;
 }
 
 .hero-label {
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: 0.66rem;
+  font-weight: 800;
   color: var(--uw-text2);
   text-transform: uppercase;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
 }
 
 .hero-prayer {
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   font-weight: 800;
   color: var(--uw-text);
-  margin-top: 4px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
 .hero-prayer .ar {
   font-family: 'Amiri', serif;
   font-weight: 700;
-  font-size: 1.45rem;
-  margin-left: 8px;
+  font-size: 1.38rem;
   color: var(--uw-gold);
 }
 
 .hero-counter {
-  font-size: 3rem;
+  font-size: 2.35rem;
   font-weight: 800;
   color: var(--uw-gold);
   letter-spacing: -0.03em;
   line-height: 1.1;
-  margin: 8px 0 4px;
+  margin: 6px 0 4px;
   font-variant-numeric: tabular-nums;
-  text-shadow: 0 0 24px rgba(245, 192, 48, 0.2);
 }
 
 .hero-target {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--uw-text2);
+}
+
+.progress-track {
+  width: 100%;
+  height: 5px;
+  background: var(--uw-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--uw-gold2), var(--uw-gold));
+  border-radius: 999px;
+  transition: width 0.8s ease;
+}
+
+.hero-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  color: var(--uw-text3);
+  margin-top: 8px;
+  font-weight: 600;
 }
 
 /* Prayer Schedule Table */
 .prayers-card {
-  background: var(--uw-surface);
-  border: 1px solid var(--uw-border);
-  border-radius: 16px;
-  padding: 8px;
-  margin-bottom: 18px;
+  padding: 12px;
+}
+
+.prayers-card .card-title-row {
+  padding: 2px 6px 0;
+  margin-bottom: 8px;
 }
 
 .prayer-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px 14px;
-  border-radius: 10px;
-  margin-bottom: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  margin-bottom: 5px;
   border: 1px solid transparent;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
+}
+
+.prayer-row:last-child { margin-bottom: 0; }
+
+.prayer-row:hover {
+  background: var(--uw-card);
+  border-color: var(--uw-border);
 }
 
 .prayer-row.active {
   background: var(--uw-gold-bg);
   border-color: var(--uw-gold);
+  box-shadow: inset 3px 0 0 var(--uw-gold);
 }
-.prayer-row.active .prayer-time {
-  color: var(--uw-gold);
-  font-weight: 800;
-}
+
+.prayer-row.active .prayer-time,
 .prayer-row.active .prayer-name {
   color: var(--uw-gold);
   font-weight: 800;
 }
 
-.prayer-row.passed {
-  opacity: 0.55;
-}
-
-.prayer-row.sun {
-  opacity: 0.7;
-}
+.prayer-row.passed { opacity: 0.52; }
+.prayer-row.sun { opacity: 0.72; }
 
 .prayer-col-left {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 }
 
 .prayer-name {
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.92rem;
+  font-weight: 700;
   color: var(--uw-text);
+  min-width: 64px;
 }
 
 .prayer-ar {
   font-family: 'Amiri', serif;
-  font-size: 0.9rem;
+  font-size: 1rem;
   color: var(--uw-text3);
 }
 
@@ -380,333 +567,1232 @@ body {
 }
 
 .prayer-badge {
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
-  padding: 2px 6px;
-  border-radius: 4px;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
   background: var(--uw-gold);
-  color: #080b09;
+  color: var(--uw-on-gold);
   display: none;
 }
-.prayer-row.active .prayer-badge {
-  display: inline-block;
-}
+
+.prayer-row.active .prayer-badge { display: inline-block; }
 
 .prayer-time {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--uw-text);
+  min-width: 68px;
+  text-align: right;
 }
 
-/* Action Cards */
-.action-box {
+.prayer-mute-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--uw-text3);
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  transition: all 0.15s ease;
+}
+
+.prayer-mute-btn:hover {
+  background: var(--uw-surface-elev);
+  border-color: var(--uw-border);
+  color: var(--uw-gold);
+}
+
+.prayer-mute-btn.muted {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+/* Nearest Mosque GIS Section */
+.mosque-header-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+#radar-compass-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--uw-surface);
+  border: 1.5px solid var(--uw-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  transition: transform 0.18s ease;
+  flex-shrink: 0;
+}
+
+.mosque-info {
+  flex: 1;
+  min-width: 0;
+}
+
+#radar-mosque-name {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--uw-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#radar-mosque-dist {
+  font-size: 0.78rem;
+  color: var(--uw-gold);
+  margin-top: 1px;
+  font-weight: 700;
+}
+
+#radar-road-summary {
+  font-size: 0.72rem;
+  color: var(--uw-text2);
+  margin-top: 1px;
+}
+
+#inline-mosque-map {
+  width: 100%;
+  height: 240px;
+  border-radius: 14px;
+  border: 1px solid var(--uw-border);
+  overflow: hidden;
+  margin-bottom: 12px;
+  background: var(--uw-bg);
+  position: relative;
+}
+
+#map-offline-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1000;
+  background: rgba(12, 20, 17, 0.88);
+  color: var(--uw-gold);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--uw-gold-border);
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+
+.mosque-search {
+  width: 100%;
   background: var(--uw-surface);
   border: 1px solid var(--uw-border);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 14px;
+  color: var(--uw-text);
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.mosque-search:focus {
+  border-color: var(--uw-gold);
+}
+
+.mosque-search::placeholder {
+  color: var(--uw-text3);
+}
+
+.mosque-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  max-height: 205px;
+  overflow-y: auto;
+}
+
+.mosque-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--uw-border);
+  background: var(--uw-surface);
+  color: var(--uw-text);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s ease;
+}
+
+.mosque-item:hover {
+  border-color: var(--uw-gold-border);
+  background: var(--uw-surface-elev);
+}
+
+.mosque-item.selected {
+  border-color: var(--uw-gold);
+  background: var(--uw-gold-bg);
+}
+
+.mosque-item-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mosque-item-meta {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--uw-gold);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Buttons */
+.btn-row {
+  display: flex;
+  gap: 8px;
+}
+
+.btn-primary, .btn-outline {
+  width: 100%;
+  font-weight: 700;
+  font-size: 0.82rem;
+  padding: 11px 14px;
+  border-radius: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: all 0.18s ease;
+  text-decoration: none;
+  min-height: 42px;
 }
 
 .btn-primary {
-  width: 100%;
   background: var(--uw-gold);
-  color: #080b09;
-  font-weight: 700;
-  font-size: 0.88rem;
-  padding: 12px 16px;
+  color: var(--uw-on-gold);
   border: none;
-  border-radius: 12px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  transition: all 0.2s;
-  text-decoration: none;
 }
+
 .btn-primary:hover {
   background: var(--uw-gold2);
+  transform: translateY(-1px);
 }
 
 .btn-outline {
-  width: 100%;
   background: transparent;
   color: var(--uw-gold);
-  border: 1px solid var(--uw-border);
-  font-weight: 600;
-  font-size: 0.8rem;
-  padding: 10px 14px;
-  border-radius: 10px;
-  cursor: pointer;
-  margin-top: 8px;
-  transition: all 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  text-decoration: none;
+  border: 1px solid var(--uw-border-subtle);
 }
+
 .btn-outline:hover {
   background: var(--uw-card);
   border-color: var(--uw-gold-border);
 }
 
+.btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Toggle Switch Rows */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 0.79rem;
+  cursor: pointer;
+  color: var(--uw-text2);
+}
+
+.toggle-row.strong {
+  color: var(--uw-text);
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+
+.toggle-row input[type="checkbox"] {
+  accent-color: var(--uw-gold);
+  width: 17px;
+  height: 17px;
+  cursor: pointer;
+}
+
+.meta-note {
+  font-size: 0.69rem;
+  color: var(--uw-text3);
+  margin-top: 8px;
+  line-height: 1.45;
+}
+
+.kbd-hint {
+  display: none;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 0.69rem;
+  color: var(--uw-text3);
+  margin-top: 6px;
+}
+
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--uw-border-subtle);
+  background: var(--uw-surface);
+  color: var(--uw-text2);
+  font-weight: 700;
+  font-size: 0.66rem;
+  margin-right: 3px;
+}
+
+/* Daily Quote / Inspiration Card */
+.quote-tabs {
+  display: inline-flex;
+  background: var(--uw-bg);
+  border: 1px solid var(--uw-border);
+  border-radius: 9px;
+  padding: 2px;
+  gap: 2px;
+}
+.quote-tab {
+  background: transparent;
+  border: none;
+  color: var(--uw-text2);
+  font-size: 0.67rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.quote-tab.active {
+  background: var(--uw-gold);
+  color: var(--uw-on-gold);
+}
+.quote-arabic {
+  font-family: 'Amiri', serif;
+  font-size: 1.32rem;
+  line-height: 1.85;
+  color: var(--uw-gold);
+  text-align: right;
+  direction: rtl;
+  margin-bottom: 10px;
+}
+.quote-translit {
+  font-size: 0.74rem;
+  color: var(--uw-text3);
+  font-style: italic;
+  margin-bottom: 6px;
+}
+.quote-english {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--uw-text);
+  margin-bottom: 10px;
+}
+.quote-english.clamped {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quote-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 10px;
+  border-top: 1px solid var(--uw-border);
+}
+.quote-source {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--uw-text2);
+}
+.quote-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+.quote-actions .btn-icon {
+  padding: 4px 9px;
+  font-size: 0.7rem;
+}
+
+/* Downloads Hub (All Mobile & Desktop Versions) */
+.downloads-hub {
+  margin-top: 18px;
+}
+.downloads-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.dl-card {
+  background: var(--uw-card);
+  border: 1px solid var(--uw-border);
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dl-card.featured {
+  border-color: var(--uw-gold-border);
+}
+.dl-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dl-platform {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--uw-text);
+}
+.dl-desc {
+  font-size: 0.76rem;
+  color: var(--uw-text2);
+  line-height: 1.5;
+  flex: 1;
+}
+.versions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border-radius: 11px;
+  border: 1px solid var(--uw-border);
+  background: var(--uw-surface);
+  font-size: 0.76rem;
+}
+.version-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.version-tag {
+  font-weight: 800;
+  color: var(--uw-gold);
+  background: var(--uw-gold-bg);
+  border: 1px solid var(--uw-gold-border);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+}
+.version-name {
+  font-weight: 700;
+  color: var(--uw-text);
+}
+.version-date {
+  color: var(--uw-text3);
+  font-size: 0.7rem;
+}
+.version-assets {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.version-dl-link {
+  background: transparent;
+  border: 1px solid var(--uw-border-subtle);
+  color: var(--uw-gold);
+  padding: 4px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.71rem;
+  font-weight: 700;
+  transition: all 0.15s ease;
+}
+.version-dl-link:hover {
+  background: var(--uw-gold);
+  color: var(--uw-on-gold);
+  border-color: var(--uw-gold);
+}
+
 /* Footer */
 .uw-footer {
-  margin-top: 14px;
+  margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid var(--uw-border);
   text-align: center;
   font-size: 0.72rem;
   color: var(--uw-text3);
 }
+
 .uw-footer a {
   color: var(--uw-text2);
   text-decoration: none;
   font-weight: 600;
 }
-.uw-footer a:hover {
+
+.uw-footer a:hover { color: var(--uw-gold); }
+
+/* Custom Map Markers */
+.leaflet-container {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  background: var(--uw-bg) !important;
+}
+[data-theme="dark"] .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.86) contrast(0.92) saturate(0.75);
+}
+[data-theme="cream"] .leaflet-tile-pane {
+  filter: sepia(0.24) brightness(0.97) contrast(0.96);
+}
+.leaflet-control-zoom {
+  border: 1px solid var(--uw-border-subtle) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm) !important;
+}
+.leaflet-control-zoom a {
+  background: var(--uw-surface) !important;
+  color: var(--uw-gold) !important;
+  border-bottom: 1px solid var(--uw-border) !important;
+}
+.leaflet-control-zoom a:hover {
+  background: var(--uw-surface-elev) !important;
+}
+.leaflet-tooltip,
+.leaflet-popup-content-wrapper {
+  background: var(--uw-surface) !important;
+  color: var(--uw-text) !important;
+  border: 1px solid var(--uw-gold-border) !important;
+  box-shadow: var(--shadow-sm) !important;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 600 !important;
+}
+.leaflet-tooltip-top::before { border-top-color: var(--uw-gold-border) !important; }
+.leaflet-popup-tip { background: var(--uw-surface) !important; }
+.mosque-list::-webkit-scrollbar { width: 6px; }
+.mosque-list::-webkit-scrollbar-track { background: transparent; }
+.mosque-list::-webkit-scrollbar-thumb {
+  background: var(--uw-border-subtle);
+  border-radius: 999px;
+}
+
+.user-gps-pulse {
+  width: 16px;
+  height: 16px;
+  background: #38bdf8;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 rgba(56, 189, 248, 0.6);
+  animation: pulseGps 2s infinite;
+}
+
+@keyframes pulseGps {
+  0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+}
+
+.mosque-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  background: var(--uw-surface);
+  border: 2px solid var(--uw-gold);
+  border-radius: 50%;
+  font-size: 17px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+}
+
+.mosque-map-pin.secondary {
+  width: 26px;
+  height: 26px;
+  font-size: 13px;
+  border-width: 1.5px;
+  opacity: 0.9;
+}
+
+/* Privacy Pin Drop Controls & Area Quick-Chips */
+.pin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.pin-status-pill {
+  font-size: 0.69rem;
+  font-weight: 700;
+  color: var(--uw-text2);
+  background: var(--uw-surface);
+  border: 1px solid var(--uw-border);
+  border-radius: 999px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pin-status-pill.private-active {
   color: var(--uw-gold);
+  background: var(--uw-gold-bg);
+  border-color: var(--uw-gold-border);
+}
+.pin-actions-mini {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.btn-chip {
+  background: var(--uw-surface);
+  border: 1px solid var(--uw-border);
+  color: var(--uw-text2);
+  font-size: 0.69rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.btn-chip:hover {
+  color: var(--uw-gold);
+  border-color: var(--uw-gold-border);
+}
+.btn-chip.active {
+  background: var(--uw-gold);
+  border-color: var(--uw-gold);
+  color: var(--uw-on-gold);
+}
+.area-chips-strip {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 2px 1px 6px;
+  margin-bottom: 8px;
+  scrollbar-width: none;
+}
+.area-chips-strip::-webkit-scrollbar { display: none; }
+.drop-pin-marker {
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 4px;
+  transform: rotate(-45deg);
+  background: var(--uw-gold);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.drop-pin-marker::after {
+  content: '';
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #09100c;
+  transform: rotate(45deg);
+}
+#inline-mosque-map.pin-mode-active {
+  cursor: crosshair !important;
+  box-shadow: 0 0 0 2px var(--uw-gold);
+}
+#inline-mosque-map.pin-mode-active .leaflet-grab {
+  cursor: crosshair !important;
+}
+.pin-hint-banner {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  z-index: 1000;
+  background: rgba(12, 20, 17, 0.88);
+  color: #f4f7f5;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 192, 48, 0.45);
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+}
+/* Crisp focus rings & button polish */
+button:focus-visible, a:focus-visible, input:focus-visible {
+  outline: 2px solid var(--uw-gold);
+  outline-offset: 2px;
+}
+.btn-row .btn-primary, .btn-row .btn-outline {
+  white-space: nowrap;
+}
+
+/* Mobile Polish */
+@media (max-width: 520px) {
+  body {
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  }
+  .app-container {
+    padding: 15px 13px;
+    border-radius: 18px;
+  }
+  .hero-ring-wrap {
+    width: 194px;
+    height: 194px;
+  }
+  .hero-counter { font-size: 2.15rem; }
+  .btn-primary, .btn-outline { min-height: 44px; }
+}
+
+/* =========================================
+   PC / DESKTOP DASHBOARD LAYOUT (>= 960px)
+   ========================================= */
+@media (min-width: 960px) {
+  body {
+    padding: 26px 28px 34px;
+    align-items: center;
+  }
+  .app-container {
+    max-width: 1220px;
+    padding: 26px 28px 22px;
+    border-radius: 26px;
+  }
+  .uw-header {
+    flex-wrap: nowrap;
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+  }
+  .uw-title { font-size: 1.24rem; }
+  .uw-subtitle { font-size: 0.8rem; }
+  .dashboard-grid {
+    grid-template-columns: minmax(370px, 430px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .hero-card { padding: 26px 22px 22px; }
+  .hero-ring-wrap { width: 228px; height: 228px; }
+  .hero-counter { font-size: 2.6rem; }
+  #inline-mosque-map { height: 390px; }
+  .mosque-list { max-height: 168px; }
+  .utility-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .downloads-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .kbd-hint { display: flex; }
+}
+
+/* Wide PC Enhancement */
+@media (min-width: 1280px) {
+  .app-container { max-width: 1300px; }
+  .dashboard-grid { grid-template-columns: 440px 1fr; gap: 24px; }
+  #inline-mosque-map { height: 420px; }
 }
 
 /* =========================================
    COMPACT WIDGET VIEW (?widget=1)
-   Minimal layout for phone home screen widgets
    ========================================= */
 .widget-mode body {
-  background: transparent;
-  padding: 0;
-  align-items: flex-start;
+  background: var(--page);
+  background-image: var(--page-glow);
+  padding: 16px;
+  align-items: center;
+  justify-content: center;
 }
 .widget-mode .app-container {
-  max-width: 360px;
-  padding: 14px;
-  border-radius: 18px;
-  border: 1px solid var(--uw-border);
+  max-width: 370px;
+  padding: 14px 14px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--uw-gold-border);
   background: var(--uw-bg);
-  box-shadow: none;
+  box-shadow: var(--shadow-sm);
 }
 .widget-mode .uw-header,
 .widget-mode .status-bar,
 .widget-mode .prayers-card,
-.widget-mode .action-box,
-.widget-mode .uw-footer {
+.widget-mode .quote-card,
+.widget-mode .downloads-hub,
+.widget-mode .col-right,
+.widget-mode .uw-footer,
+.widget-mode .kbd-hint,
+.widget-mode .hero-ring,
+.widget-mode .hero-meta-row {
   display: none !important;
+}
+.widget-mode .dashboard-grid {
+  display: block;
 }
 .widget-mode .hero-card {
   background: transparent;
   border: none;
-  padding: 4px 0 10px;
-  margin-bottom: 8px;
+  box-shadow: none;
+  padding: 2px 0 8px;
 }
-.widget-mode .hero-counter {
-  font-size: 2.5rem;
+.widget-mode .hero-ring-wrap {
+  width: auto;
+  height: auto;
+  margin: 0;
 }
+.widget-mode .hero-inner { padding: 0; }
+.widget-mode .hero-counter { font-size: 2.5rem; margin: 4px 0 2px; }
+.widget-mode .progress-track { margin-top: 8px; height: 4px; }
 .widget-mode .widget-strip {
   display: flex !important;
   justify-content: space-between;
-  gap: 4px;
+  gap: 5px;
   margin-top: 8px;
 }
-.widget-strip { display: none; }
+.widget-mode .widget-top-bar {
+  display: flex !important;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+  font-size: 0.68rem;
+  color: var(--uw-text2);
+  font-weight: 700;
+}
+.widget-top-bar, .widget-strip, .widget-style-bar, .widget-quote-mini, .widget-pill-mini { display: none; }
+.widget-top-bar a {
+  color: var(--uw-gold);
+  text-decoration: none;
+  font-weight: 700;
+}
+.widget-mode .widget-style-bar {
+  display: flex !important;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--uw-border);
+}
+.ws-style-btn {
+  background: transparent;
+  border: 1px solid var(--uw-border);
+  color: var(--uw-text2);
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ws-style-btn.active {
+  background: var(--uw-gold);
+  border-color: var(--uw-gold);
+  color: var(--uw-on-gold);
+}
+/* Web Widget: Pill Style */
+.widget-mode[data-widget-style="pill"] .app-container {
+  max-width: 390px;
+  border-radius: 999px;
+  padding: 12px 18px;
+}
+.widget-mode[data-widget-style="pill"] .widget-top-bar,
+.widget-mode[data-widget-style="pill"] .hero-card,
+.widget-mode[data-widget-style="pill"] .widget-strip,
+.widget-mode[data-widget-style="pill"] .widget-quote-mini {
+  display: none !important;
+}
+.widget-mode[data-widget-style="pill"] .widget-pill-mini {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+}
+.wp-name { font-size: 0.85rem; font-weight: 800; color: var(--uw-text); flex: 1; white-space: nowrap; }
+.wp-time { font-size: 1.28rem; font-weight: 800; color: var(--uw-gold); font-variant-numeric: tabular-nums; }
+.wp-at { font-size: 0.72rem; font-weight: 600; color: var(--uw-text2); font-variant-numeric: tabular-nums; }
+/* Web Widget: Quote Style */
+.widget-mode[data-widget-style="quote"] .hero-card,
+.widget-mode[data-widget-style="quote"] .widget-strip {
+  display: none !important;
+}
+.widget-mode[data-widget-style="quote"] .widget-quote-mini {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 2px 2px;
+}
+.wq-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--uw-text2);
+}
+.wq-count {
+  color: var(--uw-gold);
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.wq-ar {
+  font-family: 'Amiri', serif;
+  font-size: 1.22rem;
+  line-height: 1.65;
+  color: var(--uw-gold);
+  text-align: right;
+  direction: rtl;
+}
+.wq-en { font-size: 0.8rem; color: var(--uw-text); line-height: 1.45; }
+.wq-src { font-size: 0.68rem; color: var(--uw-text3); font-weight: 600; }
 .widget-slot {
   flex: 1;
   text-align: center;
   padding: 6px 2px;
-  border-radius: 8px;
-  border: 1px solid transparent;
+  border-radius: 9px;
+  border: 1px solid var(--uw-border);
   background: var(--uw-surface);
 }
 .widget-slot.active {
   background: var(--uw-gold-bg);
   border-color: var(--uw-gold);
 }
-.widget-slot.active .ws-time {
+.widget-slot.active .ws-time,
+.widget-slot.active .ws-name {
   color: var(--uw-gold);
   font-weight: 800;
 }
-.widget-slot.passed {
-  opacity: 0.45;
-}
+.widget-slot.passed { opacity: 0.45; }
 .ws-name {
-  font-size: 0.65rem;
+  font-size: 0.62rem;
   font-weight: 600;
   color: var(--uw-text2);
-  text-transform: capitalize;
 }
 .ws-time {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--uw-text);
   margin-top: 2px;
+  font-variant-numeric: tabular-nums;
 }
 </style>
 </head>
 <body>
 
 <main class="app-container">
-  <!-- Header -->
+  <!-- Compact Widget Header (visible only in ?widget=1) -->
+  <div class="widget-top-bar">
+    <span id="widget-city-label">Cairo, Egypt</span>
+    <a href="./">Open Full App ↗</a>
+  </div>
+
+  <!-- Main Header -->
   <header class="uw-header">
     <div class="uw-brand">
       <img src="icon-192.png" alt="Prayer Times" class="uw-logo">
-      <div>
+      <div style="min-width:0;">
         <div class="uw-title">Prayer Times</div>
         <div class="uw-subtitle" id="loc-text">Cairo, Egypt</div>
       </div>
     </div>
     <div class="uw-header-actions">
-      <button class="btn-icon theme-pill" id="theme-dark-btn" onclick="setTheme('dark')">🌙 Dark</button>
-      <button class="btn-icon theme-pill" id="theme-cream-btn" onclick="setTheme('cream')">📜 Cream</button>
-      <a class="btn-icon" href="?widget=1" title="Open compact widget mode">Widget ↗</a>
+      <button class="btn-icon" id="btn-format-toggle" title="Switch 12h / 24h time format">12h</button>
+      <div class="theme-switcher" role="group" aria-label="Theme">
+        <button class="btn-icon theme-pill" id="theme-dark-btn" title="Dark Emerald">🌙</button>
+        <button class="btn-icon theme-pill" id="theme-cream-btn" title="Warm Cream">📜</button>
+        <button class="btn-icon theme-pill" id="theme-light-btn" title="Light">☀️</button>
+      </div>
+      <button class="btn-icon" id="btn-pip-widget" title="Pop-out always-on-top mini widget (W)">⧉ Mini Widget</button>
     </div>
   </header>
 
-  <!-- Offline / Sync Status Bar -->
+  <!-- Sync & Date Status Bar -->
   <div class="status-bar">
-    <div>
+    <div class="status-left">
       <span class="badge-dot" id="sync-dot"></span>
       <span class="badge-text" id="sync-text">Offline Ready</span>
     </div>
-    <div class="badge-date" id="date-text">Saturday, Oct 3</div>
+    <div class="status-dates">
+      <span id="date-text">Loading date...</span>
+      <span class="hijri-pill" id="hijri-text"></span>
+    </div>
   </div>
 
-  <!-- Hero Live Countdown Counter -->
-  <section class="hero-card">
-    <div class="hero-label" id="next-label">Next Prayer</div>
-    <div class="hero-prayer" id="next-prayer-name">Loading...</div>
-    <div class="hero-counter" id="countdown">--:--:--</div>
-    <div class="hero-target" id="target-time">&nbsp;</div>
-  </section>
+  <!-- Responsive Dashboard Grid -->
+  <div class="dashboard-grid">
+    <!-- Left Column: Hero Countdown + Schedule -->
+    <div class="col-left">
+      <section class="card hero-card" id="hero-card">
+        <div class="hero-ring-wrap">
+          <svg class="hero-ring" viewBox="0 0 200 200" aria-hidden="true">
+            <circle class="hero-ring-track" cx="100" cy="100" r="88"></circle>
+            <circle class="hero-ring-fill" id="hero-ring-fill" cx="100" cy="100" r="88" stroke-dasharray="552.92" stroke-dashoffset="552.92"></circle>
+          </svg>
+          <div class="hero-inner">
+            <div class="hero-label" id="next-label">Next Prayer</div>
+            <div class="hero-prayer" id="next-prayer-name">Loading...</div>
+            <div class="hero-counter" id="countdown">--:--:--</div>
+            <div class="hero-target" id="target-time">&nbsp;</div>
+          </div>
+        </div>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="hero-meta-row">
+          <span id="prev-prayer-label">Previous: —</span>
+          <span id="elapsed-pct-label">0% elapsed</span>
+        </div>
+      </section>
 
-  <!-- Compact Widget Strip (visible only in ?widget=1 mode) -->
-  <div class="widget-strip" id="widget-strip"></div>
+      <!-- Compact Widget 5-Prayer Strip (?widget=1 only) -->
+      <div class="widget-strip" id="widget-strip"></div>
 
-  <!-- Daily Schedule Table -->
-  <section class="prayers-card" id="prayers-list"></section>
-
-  <!-- Nearest Mosque GIS Radar Card -->
-  <section class="action-box" id="mosque-radar-box" style="border: 1px solid var(--uw-gold-border); background: var(--uw-card);">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-      <div style="font-size:0.75rem; font-weight:800; color:var(--uw-gold); text-transform:uppercase; letter-spacing:0.08em;">
-        🕌 Nearest Mosque · أقرب مسجد
+      <!-- Compact Widget Pill Style (?widget=1&style=pill) -->
+      <div class="widget-pill-mini" id="widget-pill-mini">
+        <span>🌙</span>
+        <span class="wp-name" id="wp-name">Loading...</span>
+        <span class="wp-time" id="wp-time">--:--:--</span>
+        <span class="wp-at" id="wp-at"></span>
       </div>
-      <span style="font-size:0.68rem; color:var(--uw-text3); background:var(--uw-surface); padding:2px 8px; border-radius:10px; border:1px solid var(--uw-border);">
-        Offline GIS
-      </span>
-    </div>
 
-    <!-- Mosque Info Summary -->
-    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
-      <div id="radar-compass-arrow" style="width:42px; height:42px; border-radius:50%; background:var(--uw-surface); border:1px solid var(--uw-gold); display:flex; align-items:center; justify-content:center; font-size:20px; transition:transform 0.15s ease; flex-shrink:0;">
-        🧭
+      <!-- Compact Widget Quote Style (?widget=1&style=quote) -->
+      <div class="widget-quote-mini" id="widget-quote-mini">
+        <div class="wq-top">
+          <span id="wq-next">Next Prayer</span>
+          <span class="wq-count" id="wq-count">--:--:--</span>
+        </div>
+        <div class="wq-ar" id="wq-ar">رَبِّ زِدْنِي عِلْمًا</div>
+        <div class="wq-en" id="wq-en">My Lord, increase me in knowledge.</div>
+        <div class="wq-src" id="wq-src">Quran 20:114</div>
       </div>
-      <div style="flex:1; min-width:0;">
-        <div id="radar-mosque-name" style="font-size:1rem; font-weight:bold; color:var(--uw-text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Finding nearest mosque...</div>
-        <div id="radar-mosque-dist" style="font-size:0.78rem; color:var(--uw-gold); margin-top:2px; font-weight:600;">7,200+ Egyptian GIS Mosques Indexed</div>
-        <div id="radar-road-summary" style="font-size:0.7rem; color:var(--uw-text2); margin-top:1px;">Loading street road...</div>
+
+      <!-- Compact Widget Style Switcher -->
+      <div class="widget-style-bar" id="widget-style-bar">
+        <button class="ws-style-btn" data-wstyle="card">Card</button>
+        <button class="ws-style-btn" data-wstyle="pill">Pill</button>
+        <button class="ws-style-btn" data-wstyle="quote">Quote</button>
+        <button class="ws-style-btn" id="ws-theme-btn" title="Cycle theme">Theme</button>
+      </div>
+
+      <!-- Daily Schedule Table -->
+      <section class="card prayers-card">
+        <div class="card-title-row">
+          <span class="card-eyebrow">Today's Schedule</span>
+          <span class="pill-muted" id="schedule-method-pill">Egyptian · Shafi</span>
+        </div>
+        <div id="prayers-list"></div>
+      </section>
+
+      <!-- Daily Inspiration / Quotes from UmmahAPI -->
+      <section class="card quote-card" id="quote-card">
+        <div class="card-title-row" style="flex-wrap:wrap;">
+          <span class="card-eyebrow">✨ Daily Reminder</span>
+          <div class="quote-tabs" role="tablist" aria-label="Quote type">
+            <button class="quote-tab active" data-qtype="dua">Dua</button>
+            <button class="quote-tab" data-qtype="quran">Quran</button>
+            <button class="quote-tab" data-qtype="hadith">Hadith</button>
+          </div>
+        </div>
+        <div class="quote-arabic" id="quote-arabic">رَبِّ زِدْنِي عِلْمًا</div>
+        <div class="quote-translit" id="quote-translit">Rabbi zidni 'ilma</div>
+        <div class="quote-english" id="quote-english">My Lord, increase me in knowledge.</div>
+        <div class="quote-footer">
+          <span class="quote-source" id="quote-source">Quran 20:114 · UmmahAPI</span>
+          <div class="quote-actions">
+            <button class="btn-icon" id="btn-quote-expand" style="display:none;">Read more</button>
+            <button class="btn-icon" id="btn-quote-copy" title="Copy quote">Copy</button>
+            <button class="btn-icon" id="btn-quote-refresh" title="Fetch new reminder">↻ New</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Mosque Map + Utilities -->
+    <div class="col-right">
+      <!-- Nearest Mosque GIS Card -->
+      <section class="card card-accent" id="mosque-radar-box">
+        <div class="card-title-row">
+          <span class="card-eyebrow">🕌 Nearest Mosque · أقرب مسجد</span>
+          <span class="pill-muted">7,213 Greater Cairo GIS</span>
+        </div>
+
+        <div class="mosque-header-summary">
+          <div id="radar-compass-arrow" title="Bearing to selected mosque">🧭</div>
+          <div class="mosque-info">
+            <div id="radar-mosque-name">Finding nearest mosque...</div>
+            <div id="radar-mosque-dist">Indexing local mosque dataset...</div>
+            <div id="radar-road-summary">Preparing map...</div>
+          </div>
+        </div>
+
+        <div class="pin-toolbar">
+          <span class="pin-status-pill" id="pin-status-pill">🔒 Tap or drag pin · No GPS needed</span>
+          <div class="pin-actions-mini">
+            <button class="btn-chip active" id="btn-pin-mode" title="Click anywhere on map to drop pin">📍 Drop Pin</button>
+            <button class="btn-chip" id="btn-pin-apply-prayers" style="display:none;" title="Use this dropped pin for prayer times offline">✓ Use for Prayers</button>
+            <button class="btn-chip" id="btn-pin-reset" style="display:none;" title="Reset back to saved location">↺ Reset</button>
+          </div>
+        </div>
+
+        <div class="area-chips-strip" id="area-chips-strip" aria-label="Offline quick city jump"></div>
+
+        <div id="inline-mosque-map">
+          <div id="map-offline-badge">⚡ Offline Vector Bearing</div>
+          <div class="pin-hint-banner" id="pin-hint-banner">Tap map or drag pin for instant offline mosques</div>
+        </div>
+
+        <input
+          type="search"
+          id="mosque-search-input"
+          class="mosque-search"
+          placeholder="Search 7,213 mosques by name (Arabic or English)..."
+          autocomplete="off"
+        />
+
+        <div class="mosque-list" id="mosque-list"></div>
+
+        <div class="btn-row">
+          <button class="btn-primary" id="btn-recenter-map">🎯 Focus Mosque</button>
+          <button class="btn-outline" id="btn-open-mosque-nav">🧭 Directions</button>
+        </div>
+      </section>
+
+      <!-- Utility Cards Grid (2-col on PC) -->
+      <div class="utility-grid">
+        <!-- Reminders & Desktop Notifications -->
+        <section class="card">
+          <div class="card-title-row">
+            <span class="card-eyebrow">🔔 Reminders &amp; Alerts</span>
+            <span class="pill-muted" id="notif-perm-pill">Ready</span>
+          </div>
+          <label class="toggle-row strong">
+            <span>Enable Reminders</span>
+            <input type="checkbox" id="web-remind-master" checked>
+          </label>
+          <label class="toggle-row">
+            <span>15 min BEFORE prayer</span>
+            <input type="checkbox" id="web-remind-before" checked>
+          </label>
+          <label class="toggle-row">
+            <span>15 min AFTER prayer</span>
+            <input type="checkbox" id="web-remind-after" checked>
+          </label>
+          <label class="toggle-row" style="margin-bottom:10px;">
+            <span>Haptic Vibration (mobile)</span>
+            <input type="checkbox" id="web-remind-haptic" checked>
+          </label>
+          <button class="btn-outline" id="btn-web-test-reminder">⚡ Test Notification</button>
+        </section>
+
+        <!-- Sync, Location & Web App -->
+        <section class="card">
+          <div class="card-title-row">
+            <span class="card-eyebrow">⚙️ Location &amp; Sync</span>
+          </div>
+          <div class="btn-stack">
+            <button class="btn-outline" id="btn-location-now">📍 Use My Location (GPS)</button>
+            <button class="btn-outline" id="btn-sync-now">↻ Sync with UmmahAPI</button>
+            <button class="btn-outline" id="btn-install-app">📱 Install Web App (PWA)</button>
+          </div>
+          <div class="meta-note">
+            Offline-first solar engine active automatically when disconnected.
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Apps & All Versions Downloads Hub -->
+  <section class="card downloads-hub" id="downloads-hub">
+    <div class="card-title-row" style="flex-wrap:wrap;">
+      <span class="card-eyebrow">📦 Downloads &amp; All Versions</span>
+      <a href="https://github.com/sherifahmedeisa/my-own-prayer-app/releases" target="_blank" rel="noopener" class="pill-muted" style="text-decoration:none;">GitHub Releases ↗</a>
+    </div>
+
+    <div class="downloads-grid">
+      <!-- Android Mobile App Card -->
+      <div class="dl-card featured">
+        <div class="dl-head">
+          <span class="dl-platform">📱 Android Mobile App</span>
+          <span class="pill-muted" id="android-latest-pill">Latest APK</span>
+        </div>
+        <div class="dl-desc">
+          Native Android app (~1.28 MB) with live home screen countdown widget, 3-tab UI, Hijri date, 15-min reminders, and offline 7,213-mosque map.
+        </div>
+        <div class="btn-row">
+          <a class="btn-primary" id="btn-download-apk" href="PrayerTimes.apk" download="PrayerTimes.apk">📥 Download Latest APK</a>
+          <a class="btn-outline" href="https://github.com/sherifahmedeisa/my-own-prayer-app/releases" target="_blank" rel="noopener">All Releases</a>
+        </div>
+      </div>
+
+      <!-- Windows Desktop App Card (Rust + Tauri v2) -->
+      <div class="dl-card featured">
+        <div class="dl-head">
+          <span class="dl-platform">🖥️ Windows Desktop Widget</span>
+          <span class="pill-muted" id="desktop-latest-pill">Rust · Tauri v2</span>
+        </div>
+        <div class="dl-desc">
+          Ultra-lightweight frameless widget (no map) with Micro Pill, Standard &amp; Expanded modes, 4 themes + Glass opacity, tray icon, autostart &amp; click-through lock (Ctrl+Alt+P).
+        </div>
+        <div class="btn-row" id="desktop-download-actions">
+          <a class="btn-primary" id="btn-download-desktop" href="https://github.com/sherifahmedeisa/my-own-prayer-app/releases" target="_blank" rel="noopener">📥 Check Desktop Release</a>
+          <a class="btn-outline" href="https://github.com/sherifahmedeisa/my-own-prayer-app/tree/main/desktop" target="_blank" rel="noopener">Source &amp; Build Guide</a>
+        </div>
       </div>
     </div>
 
-    <!-- Inline Road Map Canvas -->
-    <div id="inline-mosque-map" style="width:100%; height:230px; border-radius:12px; border:1px solid var(--uw-border); overflow:hidden; margin-bottom:12px; background:var(--uw-bg); position:relative;">
-      <div id="map-offline-badge" style="position:absolute; top:8px; right:8px; z-index:1000; background:rgba(13,21,18,0.85); color:var(--uw-gold); font-size:10px; font-weight:700; padding:3px 8px; border-radius:6px; border:1px solid var(--uw-gold-border); pointer-events:none;">
-        ⚡ Offline Road Path Active
+    <div class="card-title-row" style="margin-bottom:8px;">
+      <span class="meta-note" style="margin-top:0; font-weight:700; color:var(--uw-text2);">ALL PUBLISHED VERSIONS (MOBILE &amp; DESKTOP)</span>
+      <span class="meta-note" id="releases-status" style="margin-top:0;">Loading releases...</span>
+    </div>
+    <div class="versions-list" id="versions-list">
+      <div class="version-row">
+        <div class="version-meta">
+          <span class="version-tag">current</span>
+          <span class="version-name">Android APK (bundled with site)</span>
+        </div>
+        <div class="version-assets">
+          <a class="version-dl-link" href="PrayerTimes.apk" download="PrayerTimes.apk">PrayerTimes.apk</a>
+        </div>
       </div>
     </div>
-
-    <!-- Actions -->
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary" id="btn-recenter-map" style="flex:1; margin-top:0;">
-        <span>🎯 Focus Mosque</span>
-      </button>
-      <button class="btn-outline" id="btn-open-mosque-nav" style="flex:1; margin-top:0;">
-        <span>🧭 Open Offline GPS</span>
-      </button>
-    </div>
   </section>
 
-  <!-- Android Native APK & Home Widget Section -->
-  <section class="action-box" style="border: 1px solid var(--uw-gold-border); background: var(--uw-card);">
-    <div style="font-size:0.75rem; font-weight:800; color:var(--uw-gold); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:6px;">
-      ⚡ Android Home Screen Counter Widget
-    </div>
-    <div style="font-size:0.75rem; color:var(--uw-text2); margin-bottom:12px; line-height:1.45;">
-      Android launchers require the native app to display a real home screen counter widget. Download and install the APK below:
-    </div>
-    <a class="btn-primary" id="btn-download-apk" href="PrayerTimes.apk" download="PrayerTimes.apk">
-      <span>📥 Download Android App (APK with Widget)</span>
-    </a>
-    <a class="btn-outline" href="https://github.com/sherifahmedeisa/my-own-prayer-app/releases" target="_blank" rel="noopener">
-      <span>📦 GitHub Releases &amp; Direct Downloads</span>
-    </a>
-  </section>
-
-  <!-- Prayer Reminders & Haptics Section -->
-  <section class="action-box">
-    <div style="font-size:0.75rem; font-weight:800; color:var(--uw-gold); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px;">
-      🔔 15-Min Reminders &amp; Haptics
-    </div>
-
-    <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:0.8rem; cursor:pointer;">
-      <span>Enable Reminders</span>
-      <input type="checkbox" id="web-remind-master" checked style="accent-color:var(--uw-gold); width:18px; height:18px;">
-    </label>
-
-    <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:0.76rem; color:var(--uw-text2); cursor:pointer;">
-      <span>15 minutes BEFORE prayer</span>
-      <input type="checkbox" id="web-remind-before" checked style="accent-color:var(--uw-gold); width:16px; height:16px;">
-    </label>
-
-    <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; font-size:0.76rem; color:var(--uw-text2); cursor:pointer;">
-      <span>15 minutes AFTER prayer</span>
-      <input type="checkbox" id="web-remind-after" checked style="accent-color:var(--uw-gold); width:16px; height:16px;">
-    </label>
-
-    <label style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; font-size:0.76rem; color:var(--uw-text2); cursor:pointer;">
-      <span>Haptic Vibration</span>
-      <input type="checkbox" id="web-remind-haptic" checked style="accent-color:var(--uw-gold); width:16px; height:16px;">
-    </label>
-
-    <button class="btn-outline" id="btn-web-test-reminder" style="margin-top:0;">
-      <span>⚡ Test Haptic &amp; Notification Now</span>
-    </button>
-  </section>
-
-  <!-- PWA Install Section -->
-  <section class="action-box" id="pwa-install-box">
-    <button class="btn-outline" id="btn-install-app" style="margin-top:0;">
-      <span>📱 Install Web App Icon (PWA)</span>
-    </button>
-    <a class="btn-outline" href="?widget=1">
-      <span>⏱️ Compact Web Widget View (?widget=1)</span>
-    </a>
-  </section>
-
-  <!-- Offline & Manual Sync -->
-  <section class="action-box">
-    <button class="btn-outline" id="btn-location-now" style="margin-top:0; margin-bottom:8px;">
-      <span>📍 Use My Location (GPS)</span>
-    </button>
-    <button class="btn-outline" id="btn-sync-now" style="margin-top:0;">
-      <span>↻ Sync Now with UmmahAPI</span>
-    </button>
-    <div style="font-size:0.7rem; color:var(--uw-text3); margin-top:8px; line-height:1.4;">
-      Calculation: Egyptian General Authority · Madhab: Shafi.<br>
-      Daily auto-fetch: if offline, automatically waits to fetch once online.
-    </div>
-  </section>
+  <!-- PC Keyboard Hints -->
+  <div class="kbd-hint">
+    <span><span class="kbd">R</span>Sync</span>
+    <span><span class="kbd">T</span>Theme</span>
+    <span><span class="kbd">M</span>Focus Map</span>
+    <span><span class="kbd">W</span>Mini Widget</span>
+  </div>
 
   <footer class="uw-footer">
-    Powered by <a href="https://ummahapi.com" target="_blank" rel="noopener">UmmahAPI</a> · Offline First
+    Powered by <a href="https://ummahapi.com" target="_blank" rel="noopener">UmmahAPI</a> · Offline Astronomical Engine · <a href="?widget=1">Compact Widget View</a>
   </footer>
 </main>
 
 <script>
 /* ========================================================
-   CONFIGURATION & CONSTANTS
+   CONFIGURATION & SHARED STATE (DECLARED FIRST — NO TDZ)
    ======================================================== */
 const CONFIG = {
   lat: parseFloat(localStorage.getItem('pt_lat')) || 30.0444,
@@ -715,18 +1801,98 @@ const CONFIG = {
   method: 'Egyptian',
   madhab: 'Shafi',
   apiKey: 'umh_3cce13d1ecd2356ee6ddd4ad30e2c8bd4b684a3f',
-  hour12: true
+  hour12: localStorage.getItem('pt_hour12') !== 'false'
 };
 
 const ORDER = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const PRAYERS_ONLY = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const EN_NAMES = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
 const AR_NAMES = { fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء' };
+const THEMES = ['dark', 'cream', 'light'];
+const THEME_META_COLOR = { dark: '#0c1411', cream: '#f5efe1', light: '#f7f8f6' };
 const DAY_MS = 86400000;
+const RING_CIRCUMFERENCE = 2 * Math.PI * 88; // 552.92
+
+// Timer & schedule state
+let currentDayTimes = null;
+let currentDateKey = '';
+let cachedTomorrowKey = '';
+let cachedTomorrowTimes = null;
+let timer = null;
+let deferredPrompt = null;
+let pipWindow = null;
+
+// Map & GIS state (declared BEFORE setTheme / updateMapTheme!)
+let mosquesDataset = null;
+let nearestMosqueData = null;
+let nearbyMosques = [];
+let mosqueMap = null;
+let userMarker = null;
+let mosqueMarker = null;
+let secondaryMarkersLayer = null;
+let roadRouteLayer = null;
+let mapTileLayer = null;
+let currentDeviceHeading = 0;
+
+// Privacy-first Offline Pin Drop state (zero GPS required!)
+let pinDropMode = true;
+let activeSearchOrigin = {
+  lat: CONFIG.lat,
+  lng: CONFIG.lng,
+  label: CONFIG.city,
+  isCustomPin: false
+};
+let routeFetchTimer = null;
+
+// Built-in 100% offline Greater Cairo neighborhood coordinates (matches mosques.json coverage)
+const OFFLINE_AREAS = [
+  { name: 'Downtown', lat: 30.0444, lng: 31.2357 },
+  { name: 'Al-Azhar', lat: 30.0457, lng: 31.2627 },
+  { name: 'Zamalek', lat: 30.0609, lng: 31.2197 },
+  { name: 'Dokki', lat: 30.0385, lng: 31.2121 },
+  { name: 'Mohandessin', lat: 30.0561, lng: 31.2001 },
+  { name: 'Giza', lat: 30.0131, lng: 31.2089 },
+  { name: 'Faisal', lat: 30.0080, lng: 31.1680 },
+  { name: 'Haram', lat: 29.9922, lng: 31.1489 },
+  { name: 'Imbaba', lat: 30.0736, lng: 31.2080 },
+  { name: 'Shubra', lat: 30.0970, lng: 31.2450 },
+  { name: 'Abbasiya', lat: 30.0725, lng: 31.2810 },
+  { name: 'Nasr City', lat: 30.0511, lng: 31.3450 },
+  { name: 'Heliopolis', lat: 30.0866, lng: 31.3225 },
+  { name: 'Ain Shams', lat: 30.1304, lng: 31.3180 },
+  { name: 'Mokattam', lat: 30.0136, lng: 31.2980 },
+  { name: 'Old Cairo', lat: 30.0063, lng: 31.2314 },
+  { name: 'Maadi', lat: 29.9602, lng: 31.2569 },
+  { name: 'Helwan', lat: 29.8419, lng: 31.3342 }
+];
+
+function formatDist(meters) {
+  if (meters >= 1000) return `${(meters / 1000).toFixed(1)} km`;
+  return `${Math.round(meters)}m`;
+}
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function fetchWithTimeout(url, options = {}, timeoutMs = 4500) {
+  const controller = new AbortController();
+  const id = setTimeout(() => controller.abort(), timeoutMs);
+  return fetch(url, { ...options, signal: controller.signal })
+    .finally(() => clearTimeout(id));
+}
 
 /* ========================================================
    100% OFFLINE ASTRONOMICAL SOLAR CALCULATION ENGINE
-   Ensures accurate prayer times anywhere with zero network.
    ======================================================== */
 const OfflineSolar = {
   d2r: d => d * Math.PI / 180,
@@ -796,16 +1962,42 @@ const OfflineSolar = {
 /* ========================================================
    DATA LAYER (MONTH CACHE + LOCALSTORAGE)
    ======================================================== */
-const pad = n => String(n).padStart(2, '0');
-const dateKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+function getMutedPrayers() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem('pt_muted_prayers') || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+
+function toggleMutedPrayer(prayer) {
+  const muted = getMutedPrayers();
+  if (muted.has(prayer)) muted.delete(prayer);
+  else muted.add(prayer);
+  try { localStorage.setItem('pt_muted_prayers', JSON.stringify([...muted])); } catch {}
+  renderUI();
+}
+
+function clearLocationPrayerCache() {
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('pt_day_')) keys.push(k);
+    }
+    keys.forEach(k => localStorage.removeItem(k));
+    cachedTomorrowKey = '';
+    cachedTomorrowTimes = null;
+  } catch {}
+}
 
 async function syncDailyFromApi(dateStr) {
   if (!navigator.onLine) return false;
   try {
     const url = `https://www.ummahapi.com/api/prayer-times?lat=${CONFIG.lat}&lng=${CONFIG.lng}&date=${dateStr}&method=${CONFIG.method}&madhab=${CONFIG.madhab}&apikey=${CONFIG.apiKey}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       headers: { 'X-API-Key': CONFIG.apiKey, 'Accept': 'application/json' }
-    });
+    }, 6000);
     if (!res.ok) return false;
     const json = await res.json();
     if (!json.success || !json.data) return false;
@@ -841,9 +2033,9 @@ async function syncMonthFromApi(year, month) {
   if (!navigator.onLine) return false;
   try {
     const url = `https://www.ummahapi.com/api/prayer-times/month?lat=${CONFIG.lat}&lng=${CONFIG.lng}&month=${month}&year=${year}&method=${CONFIG.method}&madhab=${CONFIG.madhab}&apikey=${CONFIG.apiKey}`;
-    const res = await fetch(url, {
+    const res = await fetchWithTimeout(url, {
       headers: { 'X-API-Key': CONFIG.apiKey, 'Accept': 'application/json' }
-    });
+    }, 7000);
     if (!res.ok) return false;
     const json = await res.json();
     if (!json.success || !json.data) return false;
@@ -853,6 +2045,7 @@ async function syncMonthFromApi(year, month) {
 
     for (const item of daysList) {
       const ds = item.date;
+      if (!ds) continue;
       const dt = item.prayer_datetimes || {};
       const pt = item.prayer_times || {};
       const times = {};
@@ -874,78 +2067,111 @@ async function syncMonthFromApi(year, month) {
     localStorage.setItem('pt_last_sync', String(Date.now()));
     return true;
   } catch (e) {
-    console.warn('Network sync failed, offline fallback active:', e);
+    console.warn('Month sync failed, offline fallback active:', e);
     return false;
   }
 }
 
-function getDayTimes(date) {
+function getDayTimes(date, triggerBackgroundSync = true) {
   const ds = dateKey(date);
-  const cachedStr = localStorage.getItem(`pt_day_${ds}`);
-
-  if (cachedStr) {
-    try {
+  try {
+    const cachedStr = localStorage.getItem(`pt_day_${ds}`);
+    if (cachedStr) {
       const cached = JSON.parse(cachedStr);
       if (cached && cached.times && Object.keys(cached.times).length >= 5) {
-        if (cached.source === 'api') {
-          return { times: cached.times, source: 'api' };
-        }
-        if (navigator.onLine) {
+        if (cached.source === 'api') return { times: cached.times, source: 'api' };
+        if (triggerBackgroundSync && navigator.onLine) {
           syncDailyFromApi(ds).then(ok => { if (ok) renderUI(); });
         }
         return { times: cached.times, source: cached.source || 'offline' };
       }
-    } catch {}
-  }
+    }
+  } catch {}
 
-  // Pure Offline fallback
   const calculated = OfflineSolar.calculate(date, CONFIG.lat, CONFIG.lng);
-  localStorage.setItem(`pt_day_${ds}`, JSON.stringify({ times: calculated, source: 'offline' }));
-  if (navigator.onLine) {
+  try { localStorage.setItem(`pt_day_${ds}`, JSON.stringify({ times: calculated, source: 'offline' })); } catch {}
+  if (triggerBackgroundSync && navigator.onLine) {
     syncDailyFromApi(ds).then(ok => { if (ok) renderUI(); });
   }
   return { times: calculated, source: 'offline' };
 }
 
-/* ========================================================
-   UI RENDERING & LIVE TIMER
-   ======================================================== */
-const $ = id => document.getElementById(id);
-let currentDay = null;
-let currentDayTimes = null;
-let nextPrayer = null;
-let timer = null;
+function getTomorrowTimes() {
+  const tomorrow = new Date(Date.now() + DAY_MS);
+  const key = dateKey(tomorrow);
+  if (cachedTomorrowKey === key && cachedTomorrowTimes) {
+    return cachedTomorrowTimes;
+  }
+  cachedTomorrowKey = key;
+  cachedTomorrowTimes = getDayTimes(tomorrow, false).times;
+  return cachedTomorrowTimes;
+}
 
+/* ========================================================
+   UI RENDERING & LIVE COUNTDOWN
+   ======================================================== */
 function formatTime(ms) {
-  return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: CONFIG.hour12 });
+  if (!ms || isNaN(ms)) return '--:--';
+  return new Date(ms).toLocaleTimeString([], {
+    hour: CONFIG.hour12 ? 'numeric' : '2-digit',
+    minute: '2-digit',
+    hour12: CONFIG.hour12
+  });
+}
+
+function formatHijri(date) {
+  try {
+    return new Intl.DateTimeFormat('en-u-ca-islamic', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }).format(date);
+  } catch {
+    return '';
+  }
 }
 
 function renderUI() {
   const today = new Date();
-  const ds = dateKey(today);
+  currentDateKey = dateKey(today);
   const data = getDayTimes(today);
   currentDayTimes = data.times;
 
-  // Header Subtitle & Date
-  const dateOptions = { weekday: 'long', month: 'short', day: 'numeric' };
+  const dateOptions = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' };
   $('date-text').textContent = today.toLocaleDateString('en-US', dateOptions);
+  const hijri = formatHijri(today);
+  const hijriEl = $('hijri-text');
+  if (hijriEl) {
+    hijriEl.textContent = hijri;
+    hijriEl.style.display = hijri ? 'inline-block' : 'none';
+  }
+
   if ($('loc-text')) $('loc-text').textContent = CONFIG.city;
+  if ($('widget-city-label')) $('widget-city-label').textContent = CONFIG.city;
+  if ($('btn-format-toggle')) $('btn-format-toggle').textContent = CONFIG.hour12 ? '12h' : '24h';
 
   const cityName = CONFIG.city.split(',')[0].trim();
   if (data.source === 'api') {
-    $('sync-dot').style.background = '#4ade80';
-    $('sync-text').textContent = `● Synced with UmmahAPI · ${cityName}`;
+    $('sync-dot').style.background = 'var(--uw-green)';
+    $('sync-dot').style.color = 'var(--uw-green)';
+    $('sync-text').textContent = `Synced with UmmahAPI · ${cityName}`;
   } else if (navigator.onLine) {
-    $('sync-dot').style.background = '#60a5fa';
-    $('sync-text').textContent = `● Updating with UmmahAPI · ${cityName}...`;
+    $('sync-dot').style.background = 'var(--uw-blue)';
+    $('sync-dot').style.color = 'var(--uw-blue)';
+    $('sync-text').textContent = `Offline engine active · Syncing ${cityName}...`;
   } else {
-    $('sync-dot').style.background = '#f5c030';
-    $('sync-text').textContent = `⚠ Offline · Waiting for connection to update ${cityName}`;
+    $('sync-dot').style.background = 'var(--uw-gold)';
+    $('sync-dot').style.color = 'var(--uw-gold)';
+    $('sync-text').textContent = `Offline solar calculation · ${cityName}`;
   }
 
-  // Build prayers table
+  const muted = getMutedPrayers();
   $('prayers-list').innerHTML = ORDER.map(p => {
     const isSun = p === 'sunrise';
+    const isMuted = muted.has(p);
+    const muteControl = isSun
+      ? ''
+      : `<button class="prayer-mute-btn${isMuted ? ' muted' : ''}" data-prayer="${p}" title="${isMuted ? 'Unmute reminder' : 'Mute reminder'}">${isMuted ? '🔕' : '🔔'}</button>`;
     return `
       <div class="prayer-row${isSun ? ' sun' : ''}" id="p-row-${p}">
         <div class="prayer-col-left">
@@ -955,12 +2181,16 @@ function renderUI() {
         <div class="prayer-col-right">
           <span class="prayer-badge">NEXT</span>
           <span class="prayer-time">${formatTime(currentDayTimes[p])}</span>
+          ${muteControl}
         </div>
       </div>
     `;
   }).join('');
 
-  // Build compact widget strip
+  $('prayers-list').querySelectorAll('.prayer-mute-btn').forEach(btn => {
+    btn.onclick = () => toggleMutedPrayer(btn.dataset.prayer);
+  });
+
   $('widget-strip').innerHTML = PRAYERS_ONLY.map(p => `
     <div class="widget-slot" id="ws-slot-${p}">
       <div class="ws-name">${EN_NAMES[p]}</div>
@@ -971,38 +2201,90 @@ function renderUI() {
   updateTick();
 }
 
-function updateTick() {
-  if (!currentDayTimes) return;
-  const now = Date.now();
-  const today = new Date();
-
-  // Find next upcoming prayer
+function getPrayerContext(now) {
   let next = null;
-  for (const p of PRAYERS_ONLY) {
+  let prev = null;
+
+  for (let i = 0; i < PRAYERS_ONLY.length; i++) {
+    const p = PRAYERS_ONLY[i];
     if (currentDayTimes[p] > now) {
       next = { name: p, at: currentDayTimes[p] };
+      if (i > 0) {
+        const prevP = PRAYERS_ONLY[i - 1];
+        prev = { name: prevP, at: currentDayTimes[prevP] };
+      } else {
+        const yest = new Date(now - DAY_MS);
+        const yTimes = getDayTimes(yest, false).times;
+        prev = { name: 'isha', at: yTimes.isha };
+      }
       break;
     }
   }
 
   if (!next) {
-    // Tomorrow's Fajr
-    const tomorrow = new Date(now + DAY_MS);
-    const tomData = getDayTimes(tomorrow);
-    next = { name: 'fajr', at: tomData.times.fajr };
+    const tomTimes = getTomorrowTimes();
+    next = { name: 'fajr', at: tomTimes.fajr };
+    prev = { name: 'isha', at: currentDayTimes.isha };
   }
 
-  // Update Hero Card
+  const totalSpan = Math.max(1, next.at - prev.at);
+  const elapsed = Math.min(totalSpan, Math.max(0, now - prev.at));
+  const pct = Math.round((elapsed / totalSpan) * 100);
+  return { next, prev, pct };
+}
+
+function updateTick() {
+  if (!currentDayTimes) return;
+
+  // Handle midnight rollover automatically
+  const nowDate = new Date();
+  if (dateKey(nowDate) !== currentDateKey) {
+    cachedTomorrowKey = '';
+    cachedTomorrowTimes = null;
+    renderUI();
+    return;
+  }
+
+  const now = nowDate.getTime();
+  const { next, prev, pct } = getPrayerContext(now);
+
   const diffSec = Math.max(0, Math.floor((next.at - now) / 1000));
   const hh = pad(Math.floor(diffSec / 3600));
   const mm = pad(Math.floor((diffSec % 3600) / 60));
   const ss = pad(diffSec % 60);
+  const timeLeft = `${hh}:${mm}:${ss}`;
 
-  $('countdown').textContent = `${hh}:${mm}:${ss}`;
+  $('countdown').textContent = timeLeft;
   $('next-prayer-name').innerHTML = `${EN_NAMES[next.name]} <span class="ar">${AR_NAMES[next.name]}</span>`;
   $('target-time').textContent = `at ${formatTime(next.at)}`;
 
-  // Highlight active prayer row & widget slot
+  // Progress bar & circular SVG ring
+  const fill = $('progress-fill');
+  if (fill) fill.style.width = `${pct}%`;
+  const ring = $('hero-ring-fill');
+  if (ring) {
+    ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - pct / 100));
+  }
+  const prevEl = $('prev-prayer-label');
+  if (prevEl) prevEl.textContent = `Prev: ${EN_NAMES[prev.name]} · ${formatTime(prev.at)}`;
+  const pctEl = $('elapsed-pct-label');
+  if (pctEl) pctEl.textContent = `${pct}% elapsed`;
+
+  // Urgent glow inside final 15 minutes
+  const heroCard = $('hero-card');
+  if (heroCard) heroCard.classList.toggle('urgent', diffSec <= 900);
+
+  // Sync Document title in desktop tabs
+  document.title = `${EN_NAMES[next.name]} in ${hh}:${mm} · Prayer Times`;
+
+  // Sync Web Widget Pill & Quote mini views
+  if ($('wp-name')) $('wp-name').textContent = `${EN_NAMES[next.name]} · ${AR_NAMES[next.name]}`;
+  if ($('wp-time')) $('wp-time').textContent = timeLeft;
+  if ($('wp-at')) $('wp-at').textContent = formatTime(next.at);
+  if ($('wq-next')) $('wq-next').textContent = `${EN_NAMES[next.name]} · ${formatTime(next.at)}`;
+  if ($('wq-count')) $('wq-count').textContent = timeLeft;
+
+  // Highlight active/passed rows
   ORDER.forEach(p => {
     const row = $(`p-row-${p}`);
     if (row) {
@@ -1019,6 +2301,18 @@ function updateTick() {
     }
   });
 
+  // Update Document PiP mini widget if open
+  if (pipWindow && !pipWindow.closed) {
+    const pName = pipWindow.document.getElementById('pip-name');
+    const pTime = pipWindow.document.getElementById('pip-time');
+    const pAt = pipWindow.document.getElementById('pip-at');
+    const pFill = pipWindow.document.getElementById('pip-fill');
+    if (pName) pName.textContent = `${EN_NAMES[next.name]} · ${AR_NAMES[next.name]}`;
+    if (pTime) pTime.textContent = timeLeft;
+    if (pAt) pAt.textContent = `at ${formatTime(next.at)} · ${CONFIG.city.split(',')[0]}`;
+    if (pFill) pFill.style.width = `${pct}%`;
+  }
+
   Reminders.check(currentDayTimes, now);
 }
 
@@ -1029,22 +2323,100 @@ function startTimer() {
 }
 
 /* ========================================================
-   THEME HANDLER
+   THEME & TIME FORMAT HANDLERS
    ======================================================== */
 function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  const darkBtn = $('theme-dark-btn');
-  const creamBtn = $('theme-cream-btn');
-  if (darkBtn) darkBtn.classList.toggle('active-theme', t === 'dark');
-  if (creamBtn) creamBtn.classList.toggle('active-theme', t === 'cream');
-  try { localStorage.setItem('pt_theme', t); } catch {}
-  if (typeof updateMapTheme === 'function') updateMapTheme();
+  const safeTheme = THEMES.includes(t) ? t : 'dark';
+  document.documentElement.dataset.theme = safeTheme;
+  const meta = $('meta-theme-color');
+  if (meta) meta.setAttribute('content', THEME_META_COLOR[safeTheme] || '#0c1411');
+
+  THEMES.forEach(name => {
+    const btn = $(`theme-${name}-btn`);
+    if (btn) btn.classList.toggle('active-theme', name === safeTheme);
+  });
+
+  try { localStorage.setItem('pt_theme', safeTheme); } catch {}
+  updateMapTheme();
+
+  if (pipWindow && !pipWindow.closed) {
+    pipWindow.document.documentElement.dataset.theme = safeTheme;
+  }
 }
-const urlTheme = new URLSearchParams(location.search).get('theme');
-setTheme(urlTheme || localStorage.getItem('pt_theme') || 'dark');
+
+function cycleTheme() {
+  const current = document.documentElement.dataset.theme || 'dark';
+  const next = THEMES[(THEMES.indexOf(current) + 1) % THEMES.length];
+  setTheme(next);
+}
+
+if ($('theme-dark-btn')) $('theme-dark-btn').onclick = () => setTheme('dark');
+if ($('theme-cream-btn')) $('theme-cream-btn').onclick = () => setTheme('cream');
+if ($('theme-light-btn')) $('theme-light-btn').onclick = () => setTheme('light');
+
+if ($('btn-format-toggle')) {
+  $('btn-format-toggle').onclick = () => {
+    CONFIG.hour12 = !CONFIG.hour12;
+    try { localStorage.setItem('pt_hour12', String(CONFIG.hour12)); } catch {}
+    renderUI();
+  };
+}
 
 /* ========================================================
-   LOCATION DETECTION & MANUAL SYNC
+   DOCUMENT PICTURE-IN-PICTURE MINI WIDGET (PC CHROME/EDGE)
+   ======================================================== */
+async function openMiniWidget() {
+  if ('documentPictureInPicture' in window) {
+    try {
+      if (pipWindow && !pipWindow.closed) {
+        pipWindow.focus();
+        return;
+      }
+      pipWindow = await window.documentPictureInPicture.requestWindow({
+        width: 310,
+        height: 155
+      });
+      const theme = document.documentElement.dataset.theme || 'dark';
+      pipWindow.document.documentElement.dataset.theme = theme;
+      pipWindow.document.head.innerHTML = `
+        <meta charset="utf-8">
+        <title>Prayer Times Mini Widget</title>
+        <style>
+          [data-theme="dark"] { --bg:#0c1411; --fg:#f4f7f5; --muted:#93ad9d; --gold:#f5c030; --track:#1e2f28; }
+          [data-theme="cream"] { --bg:#f5efe1; --fg:#342817; --muted:#6b593d; --gold:#8a6d33; --track:#ded2b7; }
+          [data-theme="light"] { --bg:#f7f8f6; --fg:#151b18; --muted:#4e5d55; --gold:#9a7416; --track:#dfe4de; }
+          * { box-sizing:border-box; margin:0; padding:0; }
+          body {
+            background:var(--bg); color:var(--fg); font-family:system-ui,-apple-system,sans-serif;
+            height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+            padding:16px; text-align:center; user-select:none;
+          }
+          #pip-name { font-size:14px; font-weight:700; color:var(--muted); letter-spacing:0.04em; text-transform:uppercase; }
+          #pip-time { font-size:44px; font-weight:800; color:var(--gold); font-variant-numeric:tabular-nums; line-height:1.1; margin:4px 0; }
+          #pip-at { font-size:12px; color:var(--muted); }
+          .bar { width:100%; height:5px; background:var(--track); border-radius:99px; overflow:hidden; margin-top:12px; }
+          #pip-fill { height:100%; width:0%; background:var(--gold); transition:width 0.8s ease; }
+        </style>
+      `;
+      pipWindow.document.body.innerHTML = `
+        <div id="pip-name">Loading...</div>
+        <div id="pip-time">--:--:--</div>
+        <div id="pip-at"></div>
+        <div class="bar"><div id="pip-fill"></div></div>
+      `;
+      updateTick();
+      return;
+    } catch (err) {
+      console.warn('PiP fallback to popup:', err);
+    }
+  }
+  window.open('./?widget=1', 'PrayerTimesWidget', 'width=380,height=280,resizable=yes');
+}
+
+if ($('btn-pip-widget')) $('btn-pip-widget').onclick = openMiniWidget;
+
+/* ========================================================
+   LOCATION, SYNC, PWA & APK HANDLERS
    ======================================================== */
 async function detectLocation() {
   if (!('geolocation' in navigator)) {
@@ -1052,25 +2424,28 @@ async function detectLocation() {
     return;
   }
   const btn = $('btn-location-now');
-  if (btn) btn.textContent = '📍 Detecting GPS location...';
+  if (btn) btn.textContent = '📍 Detecting GPS...';
 
-  navigator.geolocation.getCurrentPosition(async (pos) => {
+  navigator.geolocation.getCurrentPosition(async pos => {
     const lat = pos.coords.latitude;
     const lng = pos.coords.longitude;
     CONFIG.lat = lat;
     CONFIG.lng = lng;
     localStorage.setItem('pt_lat', String(lat));
     localStorage.setItem('pt_lng', String(lng));
+    clearLocationPrayerCache();
 
     try {
-      const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`, {
-        headers: { 'Accept': 'application/json' }
-      });
+      const res = await fetchWithTimeout(
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`,
+        { headers: { 'Accept': 'application/json' } },
+        5000
+      );
       if (res.ok) {
         const geo = await res.json();
-        const city = geo.address.city || geo.address.town || geo.address.village || geo.address.county || geo.address.state || 'Local Area';
-        const country = geo.address.country || '';
-        CONFIG.city = country ? `${city}, ${country}` : city;
+        const addr = geo.address || {};
+        const city = addr.city || addr.town || addr.village || addr.county || addr.state || 'Local Area';
+        CONFIG.city = addr.country ? `${city}, ${addr.country}` : city;
       } else {
         CONFIG.city = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
       }
@@ -1078,76 +2453,74 @@ async function detectLocation() {
       CONFIG.city = `${lat.toFixed(2)}, ${lng.toFixed(2)}`;
     }
     localStorage.setItem('pt_city', CONFIG.city);
-    if ($('loc-text')) $('loc-text').textContent = CONFIG.city;
+    activeSearchOrigin = { lat, lng, label: CONFIG.city, isCustomPin: false };
+    updatePinStatusUI();
 
-    if (btn) btn.textContent = '✓ Updated: ' + CONFIG.city;
-    setTimeout(() => { if (btn) btn.textContent = '📍 Use My Location (GPS)'; }, 3500);
+    if (btn) btn.textContent = `✓ ${CONFIG.city}`;
+    setTimeout(() => { if (btn) btn.textContent = '📍 Use My Location (GPS)'; }, 3200);
 
     const now = new Date();
     await syncDailyFromApi(dateKey(now));
     await syncMonthFromApi(now.getFullYear(), now.getMonth() + 1);
     updateNearestMosqueUI();
     renderUI();
-  }, (err) => {
-    console.warn('Geolocation error:', err);
+  }, err => {
     if (btn) btn.textContent = '📍 Use My Location (GPS)';
     alert('Could not retrieve location: ' + err.message);
   }, { enableHighAccuracy: true, timeout: 10000 });
 }
 
-if ($('btn-location-now')) {
-  $('btn-location-now').onclick = detectLocation;
-}
+if ($('btn-location-now')) $('btn-location-now').onclick = detectLocation;
 
-$('btn-sync-now').onclick = async () => {
+async function handleManualSync() {
   const btn = $('btn-sync-now');
+  if (!btn || btn.disabled) return;
   btn.disabled = true;
 
   if (!navigator.onLine) {
     btn.disabled = false;
-    btn.textContent = '⚠ Offline: will sync once online';
-    setTimeout(() => { btn.textContent = '↻ Sync Now with UmmahAPI'; }, 3000);
+    btn.textContent = '⚠ Offline: using solar engine';
+    setTimeout(() => { btn.textContent = '↻ Sync with UmmahAPI'; }, 2800);
     renderUI();
     return;
   }
 
-  btn.textContent = 'Syncing with UmmahAPI...';
+  btn.textContent = 'Syncing...';
   const now = new Date();
-  const dailyOk = await syncDailyFromApi(dateKey(now));
-  const monthOk = await syncMonthFromApi(now.getFullYear(), now.getMonth() + 1);
-  const ok = dailyOk || monthOk;
+  const [dailyOk, monthOk] = await Promise.all([
+    syncDailyFromApi(dateKey(now)),
+    syncMonthFromApi(now.getFullYear(), now.getMonth() + 1)
+  ]);
   btn.disabled = false;
-  btn.textContent = ok ? '✓ Synced with UmmahAPI' : '✓ Offline calculations ready';
+  btn.textContent = (dailyOk || monthOk) ? '✓ Synced with UmmahAPI' : '✓ Offline engine ready';
   renderUI();
-  setTimeout(() => { btn.textContent = '↻ Sync Now with UmmahAPI'; }, 3000);
-};
+  setTimeout(() => { btn.textContent = '↻ Sync with UmmahAPI'; }, 2800);
+}
 
-/* ========================================================
-   PWA INSTALL PROMPT
-   ======================================================== */
-let deferredPrompt = null;
+if ($('btn-sync-now')) $('btn-sync-now').onclick = handleManualSync;
+
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   deferredPrompt = e;
-  const box = $('pwa-install-box');
-  if (box) box.style.display = 'block';
 });
 
-$('btn-install-app').onclick = async () => {
-  if (deferredPrompt) {
-    deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    deferredPrompt = null;
-  } else {
-    alert("To install on your Android home screen: tap your browser's menu (⋮) in the top-right corner and select 'Add to Home screen' or 'Install app'.");
-  }
-};
+if ($('btn-install-app')) {
+  $('btn-install-app').onclick = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    } else {
+      alert("To install: open your browser menu and choose 'Install app' or 'Add to Home screen'.");
+    }
+  };
+}
 
 const apkBtn = $('btn-download-apk');
 if (apkBtn) {
-  apkBtn.onclick = async (e) => {
+  apkBtn.onclick = async e => {
     try {
-      const res = await fetch('PrayerTimes.apk', { method: 'HEAD' });
+      const res = await fetchWithTimeout('PrayerTimes.apk', { method: 'HEAD' }, 3000);
       if (!res.ok) {
         e.preventDefault();
         window.location.href = 'https://github.com/sherifahmedeisa/my-own-prayer-app/releases/download/latest/PrayerTimes.apk';
@@ -1160,13 +2533,42 @@ if (apkBtn) {
 }
 
 /* ========================================================
-   WEB REMINDERS & HAPTICS HANDLER
+   WEB REMINDERS & HAPTICS (PERSISTED + THROTTLE-SAFE)
    ======================================================== */
 const Reminders = {
   vibratePattern: [0, 350, 150, 350, 150, 500],
   fired: new Set(),
 
+  loadFired() {
+    try {
+      const list = JSON.parse(localStorage.getItem('pt_fired_reminders') || '[]');
+      this.fired = new Set(Array.isArray(list) ? list.slice(-60) : []);
+    } catch {
+      this.fired = new Set();
+    }
+  },
+
+  markFired(key) {
+    this.fired.add(key);
+    try {
+      localStorage.setItem('pt_fired_reminders', JSON.stringify([...this.fired].slice(-60)));
+    } catch {}
+  },
+
+  updatePermPill() {
+    const pill = $('notif-perm-pill');
+    if (!pill) return;
+    if (!('Notification' in window)) {
+      pill.textContent = 'Unsupported';
+      return;
+    }
+    if (Notification.permission === 'granted') pill.textContent = 'Allowed';
+    else if (Notification.permission === 'denied') pill.textContent = 'Blocked';
+    else pill.textContent = 'Ask';
+  },
+
   init() {
+    this.loadFired();
     const master = $('web-remind-master');
     const before = $('web-remind-before');
     const after = $('web-remind-after');
@@ -1174,19 +2576,19 @@ const Reminders = {
     const btnTest = $('btn-web-test-reminder');
 
     if (!master) return;
-
     master.checked = localStorage.getItem('pt_remind_master') !== 'false';
     before.checked = localStorage.getItem('pt_remind_before') !== 'false';
     after.checked = localStorage.getItem('pt_remind_after') !== 'false';
     haptic.checked = localStorage.getItem('pt_remind_haptic') !== 'false';
+    this.updatePermPill();
 
     const save = () => {
-      localStorage.setItem('pt_remind_master', master.checked);
-      localStorage.setItem('pt_remind_before', before.checked);
-      localStorage.setItem('pt_remind_after', after.checked);
-      localStorage.setItem('pt_remind_haptic', haptic.checked);
+      localStorage.setItem('pt_remind_master', String(master.checked));
+      localStorage.setItem('pt_remind_before', String(before.checked));
+      localStorage.setItem('pt_remind_after', String(after.checked));
+      localStorage.setItem('pt_remind_haptic', String(haptic.checked));
       if (master.checked && 'Notification' in window && Notification.permission === 'default') {
-        Notification.requestPermission();
+        Notification.requestPermission().then(() => this.updatePermPill());
       }
     };
 
@@ -1205,33 +2607,29 @@ const Reminders = {
   trigger(title, body, force = false) {
     const master = localStorage.getItem('pt_remind_master') !== 'false';
     const haptic = localStorage.getItem('pt_remind_haptic') !== 'false';
-
     if (!master && !force) return;
 
-    // Haptic feedback
     if (haptic && 'vibrate' in navigator) {
       try { navigator.vibrate(this.vibratePattern); } catch {}
     }
 
-    // Notification
     if ('Notification' in window) {
+      const show = () => {
+        try {
+          new Notification(title, {
+            body,
+            icon: 'icon-192.png',
+            badge: 'icon-192.png',
+            vibrate: this.vibratePattern
+          });
+        } catch {}
+      };
       if (Notification.permission === 'granted') {
-        new Notification(title, {
-          body,
-          icon: 'icon-192.png',
-          badge: 'icon-192.png',
-          vibrate: this.vibratePattern
-        });
+        show();
       } else if (Notification.permission !== 'denied') {
         Notification.requestPermission().then(perm => {
-          if (perm === 'granted') {
-            new Notification(title, {
-              body,
-              icon: 'icon-192.png',
-              badge: 'icon-192.png',
-              vibrate: this.vibratePattern
-            });
-          }
+          this.updatePermPill();
+          if (perm === 'granted') show();
         });
       }
     }
@@ -1243,18 +2641,20 @@ const Reminders = {
     const after = localStorage.getItem('pt_remind_after') !== 'false';
     if (!master || !times) return;
 
-    const offset = 15 * 60 * 1000; // 15 min
+    const muted = getMutedPrayers();
+    const offset = 15 * 60 * 1000;
+    const catchWindow = 90 * 1000; // handles background-throttled tabs
 
     for (const p of PRAYERS_ONLY) {
+      if (muted.has(p)) continue;
       const t = times[p];
       if (!t) continue;
 
-      // 15m before
       const keyBefore = `b_${p}_${t}`;
       if (before && !this.fired.has(keyBefore)) {
-        const diff = t - offset - now;
-        if (Math.abs(diff) <= 1500) {
-          this.fired.add(keyBefore);
+        const elapsed = now - (t - offset);
+        if (elapsed >= 0 && elapsed <= catchWindow) {
+          this.markFired(keyBefore);
           this.trigger(
             `⏰ 15 min to ${EN_NAMES[p]} · ${AR_NAMES[p]}`,
             `Time to prepare and perform wudu for ${EN_NAMES[p]} prayer.`
@@ -1262,12 +2662,11 @@ const Reminders = {
         }
       }
 
-      // 15m after
       const keyAfter = `a_${p}_${t}`;
       if (after && !this.fired.has(keyAfter)) {
-        const diff = t + offset - now;
-        if (Math.abs(diff) <= 1500) {
-          this.fired.add(keyAfter);
+        const elapsed = now - (t + offset);
+        if (elapsed >= 0 && elapsed <= catchWindow) {
+          this.markFired(keyAfter);
           this.trigger(
             `🕌 15 min since ${EN_NAMES[p]} · ${AR_NAMES[p]}`,
             `Have you performed ${EN_NAMES[p]} prayer? أقم الصلاة`
@@ -1279,50 +2678,38 @@ const Reminders = {
 };
 
 /* ========================================================
-   SERVICE WORKER REGISTRATION & INIT
+   MOSQUES GIS OFFLINE RADAR, SEARCH & ROAD MAP
    ======================================================== */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration:', err));
-}
-
-/* ========================================================
-   MOSQUES GIS OFFLINE RADAR & ROAD MAP
-   ======================================================== */
-let mosquesDataset = null;
-let nearestMosqueData = null;
-let mosqueMap = null;
-let userMarker = null;
-let mosqueMarker = null;
-let roadRouteLayer = null;
-let mapTileLayer = null;
-let currentDeviceHeading = 0;
-
 function calcBearing(lat1, lon1, lat2, lon2) {
   const dLon = (lon2 - lon1) * Math.PI / 180;
   const y = Math.sin(dLon) * Math.cos(lat2 * Math.PI / 180);
   const x = Math.cos(lat1 * Math.PI / 180) * Math.sin(lat2 * Math.PI / 180) -
             Math.sin(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.cos(dLon);
-  const brng = Math.atan2(y, x) * 180 / Math.PI;
-  return (brng + 360) % 360;
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+function calcDistMeters(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
 }
 
 function updateCompassVisual() {
   if (!nearestMosqueData) return;
-  const bearing = calcBearing(CONFIG.lat, CONFIG.lng, nearestMosqueData.lat, nearestMosqueData.lng);
+  const bearing = calcBearing(activeSearchOrigin.lat, activeSearchOrigin.lng, nearestMosqueData.lat, nearestMosqueData.lng);
   const relativeAngle = Math.round((bearing - currentDeviceHeading + 360) % 360);
   const arrowEl = $('radar-compass-arrow');
-  if (arrowEl) {
-    arrowEl.style.transform = `rotate(${relativeAngle}deg)`;
-  }
+  if (arrowEl) arrowEl.style.transform = `rotate(${relativeAngle}deg)`;
 }
 
-// Real-time device orientation & gyro compass
 if (window.DeviceOrientationEvent) {
-  window.addEventListener('deviceorientation', (e) => {
+  window.addEventListener('deviceorientation', e => {
     let heading = e.webkitCompassHeading;
-    if (heading == null && e.alpha != null) {
-      heading = (360 - e.alpha);
-    }
+    if (heading == null && e.alpha != null) heading = 360 - e.alpha;
     if (heading != null && !isNaN(heading)) {
       currentDeviceHeading = heading;
       updateCompassVisual();
@@ -1331,11 +2718,7 @@ if (window.DeviceOrientationEvent) {
 }
 
 function getMapTileUrl() {
-  const isCream = document.documentElement.getAttribute('data-theme') === 'cream';
-  if (isCream) {
-    return 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png';
-  }
-  return 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+  return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 }
 
 function updateMapTheme() {
@@ -1343,55 +2726,164 @@ function updateMapTheme() {
   mapTileLayer.setUrl(getMapTileUrl());
 }
 
+function makeOriginIcon(isCustomPin) {
+  if (isCustomPin) {
+    return L.divIcon({
+      className: 'drop-pin-icon-wrap',
+      html: '<div class="drop-pin-marker"></div>',
+      iconSize: [34, 34],
+      iconAnchor: [17, 32]
+    });
+  }
+  return L.divIcon({
+    className: 'user-marker-icon',
+    html: '<div class="user-gps-pulse"></div>',
+    iconSize: [16, 16],
+    iconAnchor: [8, 8]
+  });
+}
+
+function updatePinStatusUI() {
+  const pill = $('pin-status-pill');
+  const btnApply = $('btn-pin-apply-prayers');
+  const btnReset = $('btn-pin-reset');
+  const btnMode = $('btn-pin-mode');
+  const mapEl = $('inline-mosque-map');
+  const hint = $('pin-hint-banner');
+
+  if (btnMode) btnMode.classList.toggle('active', pinDropMode);
+  if (mapEl) mapEl.classList.toggle('pin-mode-active', pinDropMode);
+
+  if (activeSearchOrigin.isCustomPin) {
+    if (pill) {
+      pill.textContent = `📍 Private Pin · ${activeSearchOrigin.label}`;
+      pill.classList.add('private-active');
+    }
+    if (btnApply) btnApply.style.display = 'inline-flex';
+    if (btnReset) btnReset.style.display = 'inline-flex';
+    if (hint) hint.textContent = 'Drag pin or tap elsewhere to re-search offline (<2ms)';
+  } else {
+    if (pill) {
+      pill.textContent = '🔒 Tap or drag pin · No GPS needed';
+      pill.classList.remove('private-active');
+    }
+    if (btnApply) btnApply.style.display = 'none';
+    if (btnReset) btnReset.style.display = 'none';
+    if (hint) hint.textContent = 'Tap map or drag pin for instant offline mosques';
+  }
+
+  document.querySelectorAll('.area-chip').forEach(el => {
+    el.classList.toggle('active', activeSearchOrigin.isCustomPin && el.dataset.name === activeSearchOrigin.label);
+  });
+}
+
+function setDroppedPin(lat, lng, label, recenter = false, fetchRoute = true) {
+  const safeLabel = label || `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+  activeSearchOrigin = { lat, lng, label: safeLabel, isCustomPin: true };
+  if (userMarker && typeof L !== 'undefined') {
+    userMarker.setIcon(makeOriginIcon(true));
+    userMarker.setLatLng([lat, lng]);
+  }
+  updatePinStatusUI();
+  updateNearestMosqueUI({ fitBounds: recenter, fetchRoute, debounceRoute: !fetchRoute });
+}
+
+function renderAreaChips() {
+  const strip = $('area-chips-strip');
+  if (!strip) return;
+  strip.innerHTML = OFFLINE_AREAS.map(a =>
+    `<button class="btn-chip area-chip" data-name="${escapeHtml(a.name)}" data-lat="${a.lat}" data-lng="${a.lng}">${escapeHtml(a.name)}</button>`
+  ).join('');
+  strip.querySelectorAll('.area-chip').forEach(btn => {
+    btn.onclick = () => {
+      const lat = parseFloat(btn.dataset.lat);
+      const lng = parseFloat(btn.dataset.lng);
+      setDroppedPin(lat, lng, btn.dataset.name, true, true);
+    };
+  });
+}
+
 function initMosqueMap() {
   const mapEl = $('inline-mosque-map');
   if (!mapEl || typeof L === 'undefined' || mosqueMap) return;
+  if (document.documentElement.classList.contains('widget-mode')) return;
 
   try {
     mosqueMap = L.map('inline-mosque-map', {
       zoomControl: false,
       attributionControl: false,
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
       touchZoom: true,
       dragging: true
-    }).setView([CONFIG.lat, CONFIG.lng], 16);
+    }).setView([activeSearchOrigin.lat, activeSearchOrigin.lng], 16);
 
     L.control.zoom({ position: 'bottomright' }).addTo(mosqueMap);
 
     mapTileLayer = L.tileLayer(getMapTileUrl(), {
-      maxZoom: 19,
-      subdomains: 'abcd'
+      maxZoom: 19
     }).addTo(mosqueMap);
 
-    // User GPS pulsing dot marker
-    const userIcon = L.divIcon({
-      className: 'user-marker-icon',
-      html: '<div class="user-gps-pulse"></div>',
-      iconSize: [16, 16],
-      iconAnchor: [8, 8]
-    });
-    userMarker = L.marker([CONFIG.lat, CONFIG.lng], { icon: userIcon }).addTo(mosqueMap);
+    secondaryMarkersLayer = L.layerGroup().addTo(mosqueMap);
 
-    // Mosque marker
+    // Draggable origin pin (works 100% offline with zero GPS permission!)
+    userMarker = L.marker([activeSearchOrigin.lat, activeSearchOrigin.lng], {
+      icon: makeOriginIcon(activeSearchOrigin.isCustomPin),
+      draggable: true,
+      autoPan: true,
+      zIndexOffset: 1000
+    }).addTo(mosqueMap);
+
+    userMarker.bindTooltip('Drag me to search mosques offline', { direction: 'top', offset: [0, -18] });
+
+    userMarker.on('drag', e => {
+      const ll = e.target.getLatLng();
+      activeSearchOrigin = {
+        lat: ll.lat,
+        lng: ll.lng,
+        label: `${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`,
+        isCustomPin: true
+      };
+      e.target.setIcon(makeOriginIcon(true));
+      updateNearestMosqueUI({ fitBounds: false, fetchRoute: false, debounceRoute: false });
+      updatePinStatusUI();
+    });
+
+    userMarker.on('dragend', e => {
+      const ll = e.target.getLatLng();
+      setDroppedPin(ll.lat, ll.lng, `${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)}`, false, true);
+    });
+
+    // Click / tap anywhere on the map to drop pin instantly
+    mosqueMap.on('click', e => {
+      if (!pinDropMode) return;
+      setDroppedPin(e.latlng.lat, e.latlng.lng, `${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)}`, false, true);
+    });
+
     const mosqueIcon = L.divIcon({
       className: 'mosque-marker-icon',
       html: '<div class="mosque-map-pin">🕌</div>',
       iconSize: [34, 34],
       iconAnchor: [17, 17]
     });
-    mosqueMarker = L.marker([CONFIG.lat, CONFIG.lng], { icon: mosqueIcon }).addTo(mosqueMap);
+    mosqueMarker = L.marker([activeSearchOrigin.lat, activeSearchOrigin.lng], { icon: mosqueIcon }).addTo(mosqueMap);
 
-    // Road Polyline layer
     roadRouteLayer = L.polyline([], {
       color: '#f5c030',
       weight: 5,
       opacity: 0.95,
       lineJoin: 'round'
     }).addTo(mosqueMap);
+
+    updatePinStatusUI();
+    setTimeout(() => { if (mosqueMap) mosqueMap.invalidateSize(); }, 250);
   } catch (err) {
     console.warn('Leaflet map init error:', err);
   }
 }
+
+window.addEventListener('resize', () => {
+  if (mosqueMap) mosqueMap.invalidateSize();
+});
 
 async function fetchStreetRoadRoute(uLat, uLng, mLat, mLng) {
   const roadSummaryEl = $('radar-road-summary');
@@ -1404,9 +2896,8 @@ async function fetchStreetRoadRoute(uLat, uLng, mLat, mLng) {
 
   try {
     if (roadSummaryEl) roadSummaryEl.textContent = 'Calculating street road path...';
-    // OSRM walking route query: returns turn-by-turn road geometry (~1.5KB JSON)
     const url = `https://router.project-osrm.org/route/v1/walking/${uLng},${uLat};${mLng},${mLat}?overview=full&geometries=geojson`;
-    const res = await fetch(url, { signal: AbortSignal.timeout(4000) });
+    const res = await fetchWithTimeout(url, {}, 4500);
     if (!res.ok) throw new Error('OSRM status ' + res.status);
     const data = await res.json();
     if (!data.routes || !data.routes.length) throw new Error('No route found');
@@ -1420,17 +2911,13 @@ async function fetchStreetRoadRoute(uLat, uLng, mLat, mLng) {
       roadRouteLayer.setLatLngs(coords);
       roadRouteLayer.setStyle({ color: '#f5c030', weight: 5, dashArray: null, opacity: 0.95 });
     }
-
-    if (roadSummaryEl) {
-      roadSummaryEl.textContent = `🚶 ${distM}m via street road · ~${walkMin} min walk`;
-    }
+    if (roadSummaryEl) roadSummaryEl.textContent = `🚶 ${formatDist(distM)} via street road · ~${walkMin} min walk`;
     if (badgeEl) {
-      badgeEl.textContent = '🟢 Real Street Road Active';
-      badgeEl.style.borderColor = 'rgba(74, 222, 128, 0.4)';
+      badgeEl.textContent = '🟢 Street Road Active';
+      badgeEl.style.borderColor = 'rgba(74, 222, 128, 0.45)';
       badgeEl.style.color = '#4ade80';
     }
-  } catch (err) {
-    console.log('OSRM routing offline fallback:', err.message);
+  } catch {
     drawOfflineFallbackRoute(uLat, uLng, mLat, mLng);
   }
 }
@@ -1445,136 +2932,579 @@ function drawOfflineFallbackRoute(uLat, uLng, mLat, mLng) {
     roadRouteLayer.setLatLngs([[uLat, uLng], [mLat, mLng]]);
     roadRouteLayer.setStyle({ color: '#f5c030', weight: 4, dashArray: '6, 8', opacity: 0.85 });
   }
-
-  if (roadSummaryEl) {
-    roadSummaryEl.textContent = `⚡ Direct line · ~${dist}m · ~${walkMin} min walk`;
-  }
+  if (roadSummaryEl) roadSummaryEl.textContent = `⚡ Direct line · ~${formatDist(dist)} · ~${walkMin} min walk`;
   if (badgeEl) {
-    badgeEl.textContent = '⚡ Offline Vector Bearing Active';
+    badgeEl.textContent = '⚡ Offline Vector Bearing';
     badgeEl.style.borderColor = 'var(--uw-gold-border)';
     badgeEl.style.color = 'var(--uw-gold)';
   }
 }
 
+function selectMosque(mosque, opts = {}) {
+  if (!mosque) return;
+  const { fitBounds = true, fetchRoute = true, debounceRoute = false } = opts;
+  nearestMosqueData = mosque;
+  const walkMin = Math.max(1, Math.round(mosque.dist / 75));
+  if ($('radar-mosque-name')) $('radar-mosque-name').textContent = mosque.name;
+  if ($('radar-mosque-dist')) $('radar-mosque-dist').textContent = `📍 ${formatDist(mosque.dist)} away · ~${walkMin} min walk`;
+
+  updateCompassVisual();
+
+  const uLat = activeSearchOrigin.lat;
+  const uLng = activeSearchOrigin.lng;
+
+  if (typeof L !== 'undefined') {
+    if (!mosqueMap) initMosqueMap();
+    if (mosqueMap && userMarker && mosqueMarker) {
+      userMarker.setLatLng([uLat, uLng]);
+      mosqueMarker.setLatLng([mosque.lat, mosque.lng]);
+      mosqueMarker.bindPopup(`<b>${escapeHtml(mosque.name)}</b><br>${formatDist(mosque.dist)} from pin`);
+      if (fitBounds) {
+        const bounds = L.latLngBounds([[uLat, uLng], [mosque.lat, mosque.lng]]);
+        mosqueMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
+      }
+      if (fetchRoute) {
+        clearTimeout(routeFetchTimer);
+        fetchStreetRoadRoute(uLat, uLng, mosque.lat, mosque.lng);
+      } else {
+        drawOfflineFallbackRoute(uLat, uLng, mosque.lat, mosque.lng);
+        if (debounceRoute) {
+          clearTimeout(routeFetchTimer);
+          routeFetchTimer = setTimeout(() => fetchStreetRoadRoute(uLat, uLng, mosque.lat, mosque.lng), 350);
+        }
+      }
+    }
+  }
+
+  document.querySelectorAll('.mosque-item').forEach(el => {
+    const isMatch = Number(el.dataset.idx) === mosque.idx;
+    el.classList.toggle('selected', isMatch);
+  });
+}
+
+function renderMosqueList(list) {
+  const container = $('mosque-list');
+  if (!container) return;
+
+  if (!list.length) {
+    container.innerHTML = '<div style="font-size:0.76rem;color:var(--uw-text3);padding:8px 4px;">No matching mosques found.</div>';
+    return;
+  }
+
+  container.innerHTML = list.map(m => {
+    const isSel = nearestMosqueData && nearestMosqueData.idx === m.idx;
+    return `
+      <button class="mosque-item${isSel ? ' selected' : ''}" data-idx="${m.idx}">
+        <span class="mosque-item-name">🕌 ${escapeHtml(m.name)}</span>
+        <span class="mosque-item-meta">${formatDist(m.dist)}</span>
+      </button>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.mosque-item').forEach(btn => {
+    btn.onclick = () => {
+      const target = list.find(m => m.idx === Number(btn.dataset.idx));
+      if (target) selectMosque(target, { fitBounds: true, fetchRoute: true });
+    };
+  });
+}
+
+function updateNearestMosqueUI(opts = {}) {
+  if (!mosquesDataset || !mosquesDataset.length) return;
+  const { fitBounds = true, fetchRoute = true, debounceRoute = false } = opts;
+  const uLat = activeSearchOrigin.lat;
+  const uLng = activeSearchOrigin.lng;
+
+  const all = new Array(mosquesDataset.length);
+  for (let i = 0; i < mosquesDataset.length; i++) {
+    const m = mosquesDataset[i];
+    all[i] = { idx: i, name: m[0], lat: m[1], lng: m[2], dist: calcDistMeters(uLat, uLng, m[1], m[2]) };
+  }
+  all.sort((a, b) => a.dist - b.dist);
+  nearbyMosques = all.slice(0, 5);
+
+  if (typeof L !== 'undefined') {
+    if (!mosqueMap) initMosqueMap();
+    if (mosqueMap && secondaryMarkersLayer) {
+      secondaryMarkersLayer.clearLayers();
+      const secIcon = L.divIcon({
+        className: 'mosque-sec-icon',
+        html: '<div class="mosque-map-pin secondary">🕌</div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13]
+      });
+      nearbyMosques.slice(1).forEach(m => {
+        L.marker([m.lat, m.lng], { icon: secIcon })
+          .bindTooltip(`${escapeHtml(m.name)} (${formatDist(m.dist)})`)
+          .on('click', () => selectMosque(m, { fitBounds: true, fetchRoute: true }))
+          .addTo(secondaryMarkersLayer);
+      });
+    }
+  }
+
+  selectMosque(nearbyMosques[0], { fitBounds, fetchRoute, debounceRoute });
+  const q = searchInput ? searchInput.value.trim() : '';
+  if (!q) renderMosqueList(nearbyMosques);
+}
+
+const searchInput = $('mosque-search-input');
+if (searchInput) {
+  searchInput.addEventListener('input', () => {
+    if (!mosquesDataset || !mosquesDataset.length) return;
+    const q = searchInput.value.trim().toLowerCase();
+    if (!q) {
+      renderMosqueList(nearbyMosques);
+      return;
+    }
+    const matches = [];
+    for (let i = 0; i < mosquesDataset.length; i++) {
+      const m = mosquesDataset[i];
+      if (String(m[0]).toLowerCase().includes(q)) {
+        matches.push({ idx: i, name: m[0], lat: m[1], lng: m[2], dist: calcDistMeters(activeSearchOrigin.lat, activeSearchOrigin.lng, m[1], m[2]) });
+      }
+    }
+    matches.sort((a, b) => a.dist - b.dist);
+    renderMosqueList(matches.slice(0, 12));
+  });
+}
+
 async function loadMosquesGIS() {
+  if (document.documentElement.classList.contains('widget-mode')) return;
   try {
     const res = await fetch('mosques.json');
     if (res.ok) {
       mosquesDataset = await res.json();
       updateNearestMosqueUI();
+    } else {
+      throw new Error('HTTP ' + res.status);
     }
   } catch (e) {
     console.warn('Mosques GIS load error:', e);
-  }
-}
-
-function calcDistMeters(lat1, lon1, lat2, lon2) {
-  const R = 6371000;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon/2) * Math.sin(dLon/2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
-  return Math.round(R * c);
-}
-
-function updateNearestMosqueUI() {
-  if (!mosquesDataset || !mosquesDataset.length) return;
-  const uLat = CONFIG.lat;
-  const uLng = CONFIG.lng;
-
-  let best = null;
-  let minD = Infinity;
-
-  // Search through 7,213 Egyptian GIS mosques in ~2ms
-  for (let i = 0; i < mosquesDataset.length; i++) {
-    const m = mosquesDataset[i];
-    const d = calcDistMeters(uLat, uLng, m[1], m[2]);
-    if (d < minD) {
-      minD = d;
-      best = { name: m[0], lat: m[1], lng: m[2], dist: d };
-    }
-  }
-
-  if (best) {
-    nearestMosqueData = best;
-    const walkMin = Math.max(1, Math.round(best.dist / 75));
-    const nameEl = $('radar-mosque-name');
-    const distEl = $('radar-mosque-dist');
-    if (nameEl) nameEl.textContent = best.name;
-    if (distEl) distEl.textContent = `📍 ${best.dist}m away · ~${walkMin} min walk`;
-
-    updateCompassVisual();
-
-    // Initialize or update Map
-    if (typeof L !== 'undefined') {
-      if (!mosqueMap) initMosqueMap();
-      if (mosqueMap && userMarker && mosqueMarker) {
-        userMarker.setLatLng([uLat, uLng]);
-        mosqueMarker.setLatLng([best.lat, best.lng]);
-        mosqueMarker.bindPopup(`<b>${best.name}</b><br>${best.dist}m away`);
-
-        const bounds = L.latLngBounds([[uLat, uLng], [best.lat, best.lng]]);
-        mosqueMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 17 });
-
-        // Fetch street route (or offline vector fallback)
-        fetchStreetRoadRoute(uLat, uLng, best.lat, best.lng);
-      }
-    }
+    if ($('radar-mosque-name')) $('radar-mosque-name').textContent = 'Mosque database unavailable offline';
+    if ($('radar-road-summary')) $('radar-road-summary').textContent = 'Check connection and refresh once to cache.';
   }
 }
 
 if ($('btn-recenter-map')) {
   $('btn-recenter-map').onclick = () => {
     if (mosqueMap && nearestMosqueData) {
-      const bounds = L.latLngBounds([[CONFIG.lat, CONFIG.lng], [nearestMosqueData.lat, nearestMosqueData.lng]]);
-      mosqueMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 17 });
+      const bounds = L.latLngBounds([[activeSearchOrigin.lat, activeSearchOrigin.lng], [nearestMosqueData.lat, nearestMosqueData.lng]]);
+      mosqueMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 17 });
     }
   };
 }
 
+if ($('btn-pin-mode')) {
+  $('btn-pin-mode').onclick = () => {
+    pinDropMode = !pinDropMode;
+    updatePinStatusUI();
+  };
+}
+
+if ($('btn-pin-reset')) {
+  $('btn-pin-reset').onclick = () => {
+    activeSearchOrigin = { lat: CONFIG.lat, lng: CONFIG.lng, label: CONFIG.city, isCustomPin: false };
+    if (userMarker && typeof L !== 'undefined') {
+      userMarker.setIcon(makeOriginIcon(false));
+      userMarker.setLatLng([CONFIG.lat, CONFIG.lng]);
+    }
+    const strip = $('area-chips-strip');
+    if (strip) strip.scrollTo({ left: 0, behavior: 'smooth' });
+    updatePinStatusUI();
+    updateNearestMosqueUI({ fitBounds: true, fetchRoute: true });
+  };
+}
+
+if ($('btn-pin-apply-prayers')) {
+  $('btn-pin-apply-prayers').onclick = async () => {
+    if (!activeSearchOrigin.isCustomPin) return;
+    CONFIG.lat = activeSearchOrigin.lat;
+    CONFIG.lng = activeSearchOrigin.lng;
+    CONFIG.city = activeSearchOrigin.label;
+    localStorage.setItem('pt_lat', String(CONFIG.lat));
+    localStorage.setItem('pt_lng', String(CONFIG.lng));
+    localStorage.setItem('pt_city', CONFIG.city);
+    clearLocationPrayerCache();
+    activeSearchOrigin.isCustomPin = false;
+    updatePinStatusUI();
+    renderUI();
+
+    const btn = $('btn-pin-apply-prayers');
+    if (navigator.onLine) {
+      const now = new Date();
+      await Promise.all([
+        syncDailyFromApi(dateKey(now)),
+        syncMonthFromApi(now.getFullYear(), now.getMonth() + 1)
+      ]);
+      renderUI();
+    }
+    if (btn) btn.style.display = 'none';
+  };
+}
+
+renderAreaChips();
+
 if ($('btn-open-mosque-nav')) {
   $('btn-open-mosque-nav').onclick = () => {
     if (!nearestMosqueData) return;
-    const lat = nearestMosqueData.lat;
-    const lng = nearestMosqueData.lng;
-    const label = encodeURIComponent(nearestMosqueData.name);
-    // Standard Android geo: intent triggers offline navigation (Organic Maps, OsmAnd, or Google Maps offline)
+    const { lat, lng, name } = nearestMosqueData;
+    const label = encodeURIComponent(name);
     const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     if (isMobile) {
+      let opened = false;
+      const onHide = () => { opened = true; };
+      document.addEventListener('visibilitychange', onHide, { once: true });
+      window.addEventListener('pagehide', onHide, { once: true });
       window.location.href = `geo:${lat},${lng}?q=${lat},${lng}(${label})`;
       setTimeout(() => {
-        window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`, '_blank');
-      }, 500);
+        document.removeEventListener('visibilitychange', onHide);
+        window.removeEventListener('pagehide', onHide);
+        if (!opened && !document.hidden) {
+          window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`, '_blank');
+        }
+      }, 650);
     } else {
       window.open(`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=walking`, '_blank');
     }
   };
 }
 
-loadMosquesGIS();
+/* ========================================================
+   PC KEYBOARD SHORTCUTS
+   ======================================================== */
+window.addEventListener('keydown', e => {
+  const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+  if (tag === 'input' || tag === 'textarea' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'r') handleManualSync();
+  else if (key === 't') cycleTheme();
+  else if (key === 'w') openMiniWidget();
+  else if (key === 'm' && $('btn-recenter-map')) $('btn-recenter-map').click();
+});
 
-// Initial load
+/* ========================================================
+   DAILY QUOTES / REMINDERS FROM UMMAHAPI
+   Uses /api/duas/random, /api/quran/random, /api/hadith/random
+   (UmmahAPI does not expose /api/quotes)
+   ======================================================== */
+const OFFLINE_QUOTES = {
+  dua: {
+    arabic: 'رَبِّ زِدْنِي عِلْمًا',
+    translit: "Rabbi zidni 'ilma",
+    english: 'My Lord, increase me in knowledge.',
+    source: 'Quran 20:114 (Offline)'
+  },
+  quran: {
+    arabic: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا',
+    translit: "Fa-inna ma'al 'usri yusra",
+    english: 'For indeed, with hardship will be ease.',
+    source: 'Quran 94:5 · Ash-Sharh (Offline)'
+  },
+  hadith: {
+    arabic: 'إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ',
+    translit: '',
+    english: 'Actions are judged by intentions, and every person will have what they intended.',
+    source: 'Sahih al-Bukhari 1 (Offline)'
+  }
+};
+
+const DailyQuotes = {
+  type: localStorage.getItem('pt_quote_type') || 'dua',
+  current: null,
+  expanded: false,
+
+  init() {
+    document.querySelectorAll('.quote-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.qtype === this.type);
+      btn.onclick = () => {
+        this.type = btn.dataset.qtype;
+        this.expanded = false;
+        localStorage.setItem('pt_quote_type', this.type);
+        document.querySelectorAll('.quote-tab').forEach(b => b.classList.toggle('active', b === btn));
+        this.load(false);
+      };
+    });
+
+    if ($('btn-quote-refresh')) $('btn-quote-refresh').onclick = () => this.load(true);
+    if ($('btn-quote-copy')) $('btn-quote-copy').onclick = () => this.copyCurrent();
+    if ($('btn-quote-expand')) {
+      $('btn-quote-expand').onclick = () => {
+        this.expanded = !this.expanded;
+        this.render(this.current || OFFLINE_QUOTES[this.type]);
+      };
+    }
+
+    this.load(false);
+  },
+
+  cacheKey(type) {
+    return `pt_quote_${type}_${dateKey(new Date())}`;
+  },
+
+  render(q) {
+    this.current = q;
+    if ($('quote-arabic')) $('quote-arabic').textContent = q.arabic || '';
+    if ($('quote-translit')) {
+      $('quote-translit').textContent = q.translit || '';
+      $('quote-translit').style.display = q.translit ? 'block' : 'none';
+    }
+    const engEl = $('quote-english');
+    const expBtn = $('btn-quote-expand');
+    if (engEl) {
+      engEl.textContent = q.english || '';
+      const isLong = (q.english || '').length > 260;
+      engEl.classList.toggle('clamped', isLong && !this.expanded);
+      if (expBtn) {
+        expBtn.style.display = isLong ? 'inline-flex' : 'none';
+        expBtn.textContent = this.expanded ? 'Show less' : 'Read more';
+      }
+    }
+    if ($('quote-source')) $('quote-source').textContent = q.source || 'UmmahAPI';
+    if ($('wq-ar')) $('wq-ar').textContent = q.arabic || '';
+    if ($('wq-en')) $('wq-en').textContent = q.english || '';
+    if ($('wq-src')) $('wq-src').textContent = q.source || 'UmmahAPI';
+  },
+
+  parsePayload(type, data) {
+    if (type === 'dua') {
+      return {
+        arabic: data.arabic || '',
+        translit: data.transliteration || '',
+        english: data.translation || '',
+        source: [data.title, data.reference || data.source, 'UmmahAPI'].filter(Boolean).join(' · ')
+      };
+    }
+    if (type === 'quran') {
+      const s = data.surah || {};
+      const v = data.verse || {};
+      const tr = (v.translations && (v.translations.sahih_international || v.translations.pickthall || v.translations.yusuf_ali)) || '';
+      return {
+        arabic: v.arabic || '',
+        translit: v.transliteration || '',
+        english: tr,
+        source: `Quran ${v.verse_key || ''} · ${s.name_english || ''} · UmmahAPI`.replace(/\s+·\s+·/g, ' ·')
+      };
+    }
+    // hadith
+    return {
+      arabic: data.arabic || '',
+      translit: '',
+      english: data.english || '',
+      source: [data.collection_name || data.collection, data.hadithnumber ? `#${data.hadithnumber}` : '', data.grade || '', 'UmmahAPI'].filter(Boolean).join(' · ')
+    };
+  },
+
+  async fetchOnce(type) {
+    const endpoint = type === 'dua' ? '/duas/random' : type === 'quran' ? '/quran/random' : '/hadith/random';
+    const res = await fetchWithTimeout(`https://www.ummahapi.com/api${endpoint}`, {
+      headers: { 'X-API-Key': CONFIG.apiKey, 'Accept': 'application/json' }
+    }, 6000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const json = await res.json();
+    if (!json.success || !json.data) throw new Error('Invalid payload');
+    return this.parsePayload(type, json.data);
+  },
+
+  async load(forceRefresh) {
+    const type = this.type;
+    const key = this.cacheKey(type);
+
+    if (!forceRefresh) {
+      try {
+        const cached = JSON.parse(localStorage.getItem(key) || 'null');
+        if (cached && cached.english) {
+          this.render(cached);
+          return;
+        }
+      } catch {}
+    }
+
+    this.render(this.current || OFFLINE_QUOTES[type]);
+    if (!navigator.onLine) {
+      this.render(OFFLINE_QUOTES[type]);
+      return;
+    }
+
+    const btn = $('btn-quote-refresh');
+    if (btn) btn.textContent = '...';
+    try {
+      let quote = await this.fetchOnce(type);
+      // Prefer a shorter hadith for card readability
+      if (type === 'hadith' && (quote.english || '').length > 520) {
+        const retry = await this.fetchOnce(type).catch(() => null);
+        if (retry && retry.english && retry.english.length < quote.english.length) quote = retry;
+      }
+      if (quote.english || quote.arabic) {
+        this.render(quote);
+        try { localStorage.setItem(key, JSON.stringify(quote)); } catch {}
+      }
+    } catch {
+      this.render(OFFLINE_QUOTES[type]);
+    } finally {
+      if (btn) btn.textContent = '↻ New';
+    }
+  },
+
+  copyCurrent() {
+    if (!this.current) return;
+    const text = [this.current.arabic, this.current.english, `— ${this.current.source}`].filter(Boolean).join('\n');
+    navigator.clipboard?.writeText(text).then(() => {
+      const btn = $('btn-quote-copy');
+      if (btn) {
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+      }
+    }).catch(() => {});
+  }
+};
+
+/* ========================================================
+   DOWNLOADS HUB: ALL ANDROID & DESKTOP VERSIONS (GITHUB)
+   ======================================================== */
+function formatBytes(bytes) {
+  if (!bytes || isNaN(bytes)) return '';
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+async function loadAllReleases() {
+  if (document.documentElement.classList.contains('widget-mode')) return;
+  const listEl = $('versions-list');
+  const statusEl = $('releases-status');
+  if (!listEl) return;
+
+  if (!navigator.onLine) {
+    if (statusEl) statusEl.textContent = 'Offline — showing bundled APK';
+    return;
+  }
+
+  try {
+    const res = await fetchWithTimeout('https://api.github.com/repos/sherifahmedeisa/my-own-prayer-app/releases', {
+      headers: { 'Accept': 'application/vnd.github+json' }
+    }, 6000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const releases = await res.json();
+    if (!Array.isArray(releases) || !releases.length) {
+      if (statusEl) statusEl.textContent = 'No GitHub releases yet';
+      return;
+    }
+
+    let desktopFound = false;
+    let androidFound = false;
+
+    const rows = releases.map(rel => {
+      const dateStr = rel.published_at ? new Date(rel.published_at).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+      const assets = Array.isArray(rel.assets) ? rel.assets : [];
+
+      assets.forEach(a => {
+        const lower = String(a.name || '').toLowerCase();
+        if (!androidFound && lower.endsWith('.apk')) {
+          androidFound = true;
+          if ($('android-latest-pill')) $('android-latest-pill').textContent = `${rel.tag_name} · ${formatBytes(a.size)}`;
+        }
+        if (!desktopFound && (lower.endsWith('.exe') || lower.endsWith('.msi'))) {
+          desktopFound = true;
+          if ($('desktop-latest-pill')) $('desktop-latest-pill').textContent = `${rel.tag_name} · ${formatBytes(a.size)}`;
+          const btn = $('btn-download-desktop');
+          if (btn) {
+            btn.href = a.browser_download_url;
+            btn.textContent = `📥 Download ${a.name}`;
+          }
+        }
+      });
+
+      const assetLinks = assets.map(a => {
+        const lower = String(a.name || '').toLowerCase();
+        const label = lower.endsWith('.apk') ? `📱 ${a.name}` : (lower.endsWith('.exe') || lower.endsWith('.msi')) ? `🖥️ ${a.name}` : a.name;
+        const sizeLabel = a.size ? ` (${formatBytes(a.size)})` : '';
+        return `<a class="version-dl-link" href="${escapeHtml(a.browser_download_url)}" target="_blank" rel="noopener">${escapeHtml(label + sizeLabel)}</a>`;
+      }).join('');
+
+      return `
+        <div class="version-row">
+          <div class="version-meta">
+            <span class="version-tag">${escapeHtml(rel.tag_name || 'release')}</span>
+            <span class="version-name">${escapeHtml(rel.name || rel.tag_name)}</span>
+            <span class="version-date">${escapeHtml(dateStr)}</span>
+          </div>
+          <div class="version-assets">
+            ${assetLinks || `<a class="version-dl-link" href="${escapeHtml(rel.html_url)}" target="_blank" rel="noopener">View Release ↗</a>`}
+          </div>
+        </div>
+      `;
+    });
+
+    // Always include current site-bundled APK at the top so users always have the newest build
+    const bundledRow = `
+      <div class="version-row" style="border-color:var(--uw-gold-border);">
+        <div class="version-meta">
+          <span class="version-tag">site build</span>
+          <span class="version-name">Android APK (Hosted on Website)</span>
+        </div>
+        <div class="version-assets">
+          <a class="version-dl-link" href="PrayerTimes.apk" download="PrayerTimes.apk">📱 PrayerTimes.apk</a>
+        </div>
+      </div>
+    `;
+
+    listEl.innerHTML = bundledRow + rows.join('');
+    if (statusEl) {
+      statusEl.textContent = desktopFound
+        ? `${releases.length} release(s) · Android & Desktop available`
+        : `${releases.length} release(s) · Desktop installer pending build`;
+    }
+    if (!desktopFound && $('desktop-latest-pill')) {
+      $('desktop-latest-pill').textContent = 'Rust · Source Ready';
+    }
+  } catch {
+    if (statusEl) statusEl.textContent = 'Could not load GitHub release list';
+  }
+}
+
+/* ========================================================
+   BOOTSTRAP & SERVICE WORKER
+   ======================================================== */
+const urlTheme = new URLSearchParams(location.search).get('theme');
+setTheme(urlTheme || localStorage.getItem('pt_theme') || 'dark');
+
+// Wire ?widget=1 style switcher (Card / Pill / Quote / Theme)
+function setWidgetStyle(style) {
+  const safe = ['card', 'pill', 'quote'].includes(style) ? style : 'card';
+  document.documentElement.setAttribute('data-widget-style', safe);
+  document.querySelectorAll('.ws-style-btn[data-wstyle]').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.wstyle === safe);
+  });
+}
+if (document.documentElement.classList.contains('widget-mode')) {
+  setWidgetStyle(document.documentElement.getAttribute('data-widget-style') || 'card');
+  document.querySelectorAll('.ws-style-btn[data-wstyle]').forEach(btn => {
+    btn.onclick = () => setWidgetStyle(btn.dataset.wstyle);
+  });
+  if ($('ws-theme-btn')) $('ws-theme-btn').onclick = cycleTheme;
+}
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration:', err));
+}
+
 renderUI();
 startTimer();
 Reminders.init();
+DailyQuotes.init();
+loadAllReleases();
+loadMosquesGIS();
 
-// Online / Offline connectivity listeners (auto-wait and fetch when online)
 window.addEventListener('online', async () => {
-  console.log('Device is online! Syncing UmmahAPI for', CONFIG.city);
   const now = new Date();
-  await syncDailyFromApi(dateKey(now));
-  await syncMonthFromApi(now.getFullYear(), now.getMonth() + 1);
+  await Promise.all([
+    syncDailyFromApi(dateKey(now)),
+    syncMonthFromApi(now.getFullYear(), now.getMonth() + 1)
+  ]);
   renderUI();
 });
 
-window.addEventListener('offline', () => {
-  console.log('Device is offline. Waiting for connection...');
-  renderUI();
-});
+window.addEventListener('offline', () => renderUI());
 
-// Proactively sync daily & month in background if online
 if (navigator.onLine) {
   const now = new Date();
   syncDailyFromApi(dateKey(now)).then(() => {

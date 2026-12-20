@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-mode="standard">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prayer Times Widget</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="widget-shell" id="widget-shell">
+  <!-- Hover Action Toolbar (zero clutter when idle!) -->
+  <div class="hover-bar" id="hover-bar">
+    <div class="drag-handle" data-tauri-drag-region title="Drag widget">⋮⋮</div>
+    <div class="hover-actions">
+      <button class="h-btn" id="btn-mode-pill" title="Micro Pill Bar">▬</button>
+      <button class="h-btn" id="btn-mode-std" title="Standard Card">▢</button>
+      <button class="h-btn" id="btn-mode-quote" title="Daily Quote Card">❝</button>
+      <button class="h-btn" id="btn-mode-exp" title="Expanded Schedule">▤</button>
+      <span class="h-sep"></span>
+      <button class="h-btn" id="btn-pin" title="Toggle Always on Top">📌</button>
+      <button class="h-btn" id="btn-lock" title="Lock Click-Through (Ctrl+Alt+P)">🔓</button>
+      <button class="h-btn" id="btn-settings" title="Settings">⚙</button>
+      <button class="h-btn" id="btn-hide" title="Hide to Tray">─</button>
+    </div>
+  </div>
+
+  <!-- MICRO PILL BAR MODE -->
+  <section class="view-pill" data-tauri-drag-region>
+    <span class="pill-icon" data-tauri-drag-region>🌙</span>
+    <span class="pill-prayer" id="pill-prayer" data-tauri-drag-region>Loading...</span>
+    <span class="pill-countdown" id="pill-countdown" data-tauri-drag-region>--:--:--</span>
+    <span class="pill-at" id="pill-at" data-tauri-drag-region>--:--</span>
+    <div class="pill-progress-track"><div class="pill-progress-fill" id="pill-progress-fill"></div></div>
+  </section>
+
+  <!-- QUOTE + NEXT PRAYER CARD MODE -->
+  <section class="view-quote" data-tauri-drag-region>
+    <div class="vq-top" data-tauri-drag-region>
+      <div class="vq-next" data-tauri-drag-region>
+        <span class="status-dot" id="vq-dot"></span>
+        <span id="vq-next-label">Maghrib · 4:59 PM</span>
+      </div>
+      <div class="vq-right">
+        <span class="vq-countdown" id="vq-countdown">--:--:--</span>
+        <button class="h-btn" id="btn-vq-type" title="Switch Dua / Quran / Hadith">Dua</button>
+        <button class="h-btn" id="btn-vq-new" title="New quote">↻</button>
+      </div>
+    </div>
+    <div class="vq-body" data-tauri-drag-region>
+      <div class="vq-ar" id="vq-ar">رَبِّ زِدْنِي عِلْمًا</div>
+      <div class="vq-en" id="vq-en">My Lord, increase me in knowledge.</div>
+    </div>
+    <div class="vq-foot" data-tauri-drag-region>
+      <span class="vq-src" id="vq-src">Quran 20:114</span>
+      <div class="vq-progress"><div class="progress-fill" id="vq-progress-fill"></div></div>
+    </div>
+  </section>
+
+  <!-- STANDARD & EXPANDED CARD MODE -->
+  <section class="view-card">
+    <header class="top-row" data-tauri-drag-region>
+      <div class="city-wrap" data-tauri-drag-region>
+        <span class="status-dot" id="sync-dot"></span>
+        <span class="city-text" id="city-text">Cairo, Egypt</span>
+      </div>
+      <span class="hijri-text" id="hijri-text"></span>
+    </header>
+
+    <div class="hero-block" id="hero-block" data-tauri-drag-region>
+      <div class="hero-label" data-tauri-drag-region>
+        <span id="next-en">Next Prayer</span>
+        <span class="hero-ar" id="next-ar"></span>
+      </div>
+      <div class="hero-countdown" id="countdown" data-tauri-drag-region>--:--:--</div>
+      <div class="hero-sub" data-tauri-drag-region>
+        <span id="target-time">at --:--</span>
+        <span class="dot-sep">·</span>
+        <span id="elapsed-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <!-- 5-Prayer Compact Strip (Standard Mode) -->
+    <div class="prayer-strip" id="prayer-strip"></div>
+
+    <!-- Full 6-Row Schedule (Expanded Mode Only) -->
+    <div class="full-schedule" id="full-schedule"></div>
+
+    <!-- Daily Quote from UmmahAPI (Expanded Mode Only) -->
+    <div class="quote-box" id="quote-box">
+      <div class="q-head">
+        <span class="q-src" id="q-src">Quran 20:114</span>
+        <div class="q-actions">
+          <button class="h-btn" id="btn-q-type" title="Switch Dua / Quran / Hadith">Dua</button>
+          <button class="h-btn" id="btn-q-new" title="New quote from UmmahAPI">↻</button>
+        </div>
+      </div>
+      <div class="q-ar" id="q-ar">رَبِّ زِدْنِي عِلْمًا</div>
+      <div class="q-en" id="q-en">My Lord, increase me in knowledge.</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS VIEW (No Map!) -->
+  <section class="view-settings">
+    <div class="settings-header" data-tauri-drag-region>
+      <span class="settings-title">Widget Settings</span>
+      <button class="h-btn" id="btn-back-main">← Back</button>
+    </div>
+
+    <div class="s-group">
+      <div class="s-label">Theme</div>
+      <div class="seg-row" id="theme-seg">
+        <button class="seg-btn" data-theme="dark">Dark</button>
+        <button class="seg-btn" data-theme="cream">Cream</button>
+        <button class="seg-btn" data-theme="light">Light</button>
+        <button class="seg-btn" data-theme="glass">Glass</button>
+      </div>
+    </div>
+
+    <div class="s-group">
+      <div class="s-label">Opacity <span id="opacity-val">96%</span></div>
+      <input type="range" id="opacity-slider" min="35" max="100" value="96" class="s-slider">
+    </div>
+
+    <div class="s-group">
+      <div class="s-label">Location (Lat / Lng / City)</div>
+      <input type="text" id="input-city" class="s-input" placeholder="Cairo, Egypt">
+      <div class="two-col">
+        <input type="number" step="0.0001" id="input-lat" class="s-input" placeholder="30.0444">
+        <input type="number" step="0.0001" id="input-lng" class="s-input" placeholder="31.2357">
+      </div>
+      <div class="two-col">
+        <button class="s-btn primary" id="btn-save-loc">Save &amp; Sync</button>
+        <button class="s-btn" id="btn-detect-loc">Auto IP City</button>
+      </div>
+    </div>
+
+    <div class="s-group">
+      <label class="s-toggle"><span>24-Hour Time Format</span><input type="checkbox" id="chk-hour24"></label>
+      <label class="s-toggle"><span>15-Min Before Alert</span><input type="checkbox" id="chk-before" checked></label>
+      <label class="s-toggle"><span>15-Min After Check-in</span><input type="checkbox" id="chk-after" checked></label>
+      <label class="s-toggle"><span>Start with Windows</span><input type="checkbox" id="chk-autostart"></label>
+    </div>
+
+    <div class="s-group">
+      <div class="s-label">Snap to Corner</div>
+      <div class="four-col">
+        <button class="s-btn" data-snap="top-left">↖ TL</button>
+        <button class="s-btn" data-snap="top-right">↗ TR</button>
+        <button class="s-btn" data-snap="bottom-left">↙ BL</button>
+        <button class="s-btn" data-snap="bottom-right">↘ BR</button>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-top:4px;">
+      <button class="s-btn" id="btn-test-notif">Test Alert</button>
+      <button class="s-btn danger" id="btn-quit">Quit App</button>
+    </div>
+
+    <div class="s-footnote">Unlock click-through anytime with <strong>Ctrl+Alt+P</strong> or the tray icon.</div>
+  </section>
+
+  <div class="lock-banner" id="lock-banner">Locked · Ctrl+Alt+P</div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
